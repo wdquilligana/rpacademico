@@ -1,0 +1,121 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block title %}{{ evento.nombre }}{% endblock %}
+{% block crumbs %}<i class="ti ti-calendar-event"></i> <a href="{% url 'eventos:lista' %}">Eventos</a> <span>/</span> {{ evento.codigo }}{% endblock %}
+{% block content %}
+{% with e=evento.estado %}
+<div class="poster {{ evento.categoria|cat_clase }}" style="padding:26px 28px;margin-bottom:18px">
+  <i class="ti {{ evento.categoria|cat_icono }} ti-big" style="font-size:120px;right:30px;bottom:-10px"></i>
+  <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start">
+    <div style="display:flex;gap:18px;align-items:center">
+      {% if evento.imagen_id %}<img src="/media/{{ evento.imagen_id }}/" alt="Afiche" style="width:92px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.3)">{% endif %}
+      <span class="date-chip" style="min-width:70px;padding:10px"><b style="font-size:28px">{{ evento.fecha|date:"d" }}</b><span>{{ evento.fecha|date:"M Y" }}</span></span>
+      <div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="mono" style="opacity:.85">{{ evento.codigo }}</span>{% estado evento.estado_visible %}</div>
+        <h1 style="font-size:28px;margin:6px 0">{{ evento.nombre }}</h1>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:15px;opacity:.95">
+          <span><i class="ti ti-map-pin"></i> {{ evento.recinto }}, {{ evento.ciudad }}</span>
+          <span><i class="ti ti-clock"></i> {{ evento.fecha|larga|capfirst }} · {{ evento.fecha|date:"H:i" }}</span>
+          {% if evento.organizador %}<span><i class="ti ti-building"></i> {% if evento.organizador_id %}<a href="/organizadores/{{ evento.organizador_id }}/" style="color:#fff;text-decoration:underline">{{ evento.organizador }}</a>{% else %}{{ evento.organizador }}{% endif %}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      {% if es_gerente and e != 'cancelado' %}<a class="btn btn-sm" href="{% url 'eventos:editar' evento|id %}"><i class="ti ti-edit"></i>Editar</a>{% endif %}
+      {% if e == 'publicado' %}<a class="btn btn-sm" href="/evento/{{ evento.codigo }}/" target="_blank"><i class="ti ti-external-link"></i>Ver en tienda</a>
+        {% if evento.venta_abierta %}<a class="btn btn-sm" href="{% url 'ventas:nueva' %}?evento={{ evento|id }}"><i class="ti ti-ticket"></i>Vender</a>{% endif %}{% endif %}
+      {% if e == 'borrador' and es_gerente %}
+        <form method="post" action="{% url 'eventos:publicar' evento|id %}" data-confirm="¿Publicar el evento? Aparecerá en la tienda online.">{% csrf_token %}
+          <button class="btn btn-sm btn-success" type="submit"><i class="ti ti-rocket"></i>Publicar</button></form>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if e == 'cancelado' %}
+<div class="callout danger" style="margin-bottom:18px"><i class="ti ti-ban"></i><div style="flex:1"><b>Evento cancelado</b> el {{ evento.fecha_cancelacion|date:"d/m/Y" }}. Motivo: {{ evento.motivo_cancelacion }}
+  {% if por_reembolsar %}<br>Quedan <b>{{ por_reembolsar }} compras pagadas</b> por reembolsar.{% else %}<br>Todas las compras fueron reembolsadas.{% endif %}</div>
+  {% if por_reembolsar and es_gerente %}<form method="post" action="{% url 'eventos:reembolsar_todas' evento|id %}" data-confirm="Se reembolsarán {{ por_reembolsar }} compras y se anularán sus tickets. ¿Continuar?">{% csrf_token %}
+    <button class="btn btn-danger" type="submit"><i class="ti ti-receipt-refund"></i>Reembolsar todas</button></form>{% endif %}</div>
+{% endif %}
+{% if e == 'borrador' %}<div class="callout warning" style="margin-bottom:18px"><i class="ti ti-pencil"></i><div><b>Borrador:</b> el público aún no lo ve. Revisa las localidades y publícalo cuando esté listo.</div></div>{% endif %}
+
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="card kpi"><span class="kpi-label">Ocupación</span><span class="kpi-value" style="font-size:24px">{{ evento.ocupacion|pct }}</span>
+    <div class="cap-bar {% if evento.ocupacion < reglas.meta_ocupacion_pct %}bad{% endif %}"><span style="width:{{ evento.ocupacion|unlocalize }}%"></span></div>
+    <span class="kpi-foot">{{ evento.vendidas_total|num }} de {{ evento.aforo_total|num }} · meta {{ reglas.meta_ocupacion_pct }}%</span></div>
+  <div class="card kpi"><span class="kpi-label">Ventas del evento</span><span class="kpi-value" style="font-size:24px">{{ ingresos_c|dinero }}</span><span class="kpi-foot">{{ n_ventas|num }} compras pagadas</span></div>
+  <div class="card kpi"><span class="kpi-label">Comisión TicketDrams</span><span class="kpi-value" style="font-size:24px">{{ cargo_c|dinero }}</span><span class="kpi-foot">Cargo por servicio</span></div>
+  <div class="card kpi"><span class="kpi-label">Ingresos al evento</span><span class="kpi-value" style="font-size:24px">{{ ingresados|num }}</span><span class="kpi-foot">Tickets validados en puerta</span></div>
+</div>
+
+<div class="grid g-main">
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><div><h2>Localidades e inventario</h2><p>Disponibles = aforo − vendidas. Cambia solo con ventas y reembolsos.</p></div>
+        {% if e == 'publicado' %}<a class="btn btn-sm" href="/panel/precios/?evento={{ evento|id }}"><i class="ti ti-scale"></i>Simular precio</a>{% endif %}</div>
+      {% if evento.localidades %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Localidad</th><th class="num">Precio</th><th class="num">Mínimo</th><th class="num">Aforo</th><th class="num">Vendidas</th><th class="num">Disponibles</th><th style="min-width:130px">Ocupación</th><th class="num">Ventas</th></tr></thead>
+        <tbody>{% for l in evento.localidades %}<tr>
+          <td><b>{{ l.nombre }}</b> <span class="mono muted">{{ l.codigo }}</span></td>
+          <td class="num strong">{{ l.precio_c|dinero }}{% if l.precio_c != l.precio_base_c %}<div class="small muted" style="text-decoration:line-through">{{ l.precio_base_c|dinero }}</div>{% endif %}</td>
+          <td class="num text-2">{{ l.precio_min_c|dinero }}</td>
+          <td class="num">{{ l.aforo|num }}</td><td class="num">{{ l.vendidas|num }}</td>
+          <td class="num strong" style="{% if not l.disponibles %}color:var(--danger){% endif %}">{% if l.disponibles %}{{ l.disponibles|num }}{% else %}Agotado{% endif %}</td>
+          <td><div class="cap-bar"><span style="width:{{ l.ocupacion|unlocalize }}%"></span></div><div class="small muted" style="margin-top:3px">{{ l.ocupacion|pct:0 }}</div></td>
+          <td class="num">{{ l.ingresos_c|dinero }}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<div class="empty"><i class="ti ti-armchair"></i><h3>Sin localidades</h3><p>Agrega al menos una para poder publicar el evento.</p></div>{% endif %}
+      {% if es_gerente and e != 'cancelado' and e != 'finalizado' %}
+      <form method="post" action="{% url 'eventos:localidad' evento|id %}" class="card-body" style="border-top:1px solid var(--border);background:var(--surface-2);border-radius:0 0 14px 14px">{% csrf_token %}
+        <div class="small strong" style="margin-bottom:6px">Agregar localidad</div>
+        <div class="small text-2" style="margin-bottom:10px"><i class="ti ti-map-2"></i> Plano en la tienda: <b>{{ plano }}</b>.{% if sugeridas %} Localidades de {{ evento.recinto }}:
+          {% for n in sugeridas %}<button type="button" class="chip chip-btn" onclick="document.querySelector('[name=nombre]').value='{{ n }}';document.querySelector('[name=precio]').focus()">{{ n }}</button>{% endfor %}{% endif %}</div>
+        <datalist id="lista-localidades">{% for n in sugeridas %}<option value="{{ n }}">{% endfor %}</datalist>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:10px;align-items:end">
+          <div class="field"><label>Nombre</label>{{ form_loc.nombre }}</div>
+          <div class="field"><label>Precio ($)</label>{{ form_loc.precio }}</div>
+          <div class="field"><label>Aforo</label>{{ form_loc.aforo }}</div>
+          <div class="field"><label>Mínimo ($)</label>{{ form_loc.precio_minimo }}</div>
+          <button class="btn btn-primary" type="submit" style="height:42px"><i class="ti ti-plus"></i>Agregar</button>
+        </div></form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>Últimas ventas</h2><p>Cada venta descontó cupos de la localidad que compró</p></div>
+        <a class="btn btn-sm" href="/ventas/?q={{ evento.nombre|urlencode }}">Ver todas</a></div>
+      {% include "ventas/_tabla_ventas.html" with ventas=ventas sin_evento=True %}
+    </div>
+  </div>
+
+  <div class="stack">
+    {% if evento.descripcion %}<div class="card card-pad"><h3 style="margin-bottom:8px">Descripción</h3><p class="text-2">{{ evento.descripcion }}</p></div>{% endif %}
+    {% if es_gerente and evento.localidades and e != 'cancelado' and e != 'finalizado' %}
+    <div class="card card-pad">
+      <h3 style="margin-bottom:12px">Ajustar inventario o precio</h3>
+      <form method="post" action="{% url 'eventos:aforo' evento|id %}" style="display:grid;grid-template-columns:1fr 90px auto;gap:8px;margin-bottom:10px">{% csrf_token %}
+        <select name="codigo">{% for l in evento.localidades %}<option value="{{ l.codigo }}">{{ l.nombre }} (aforo {{ l.aforo }})</option>{% endfor %}</select>
+        <input type="number" name="aforo" min="1" placeholder="Aforo" required><button class="btn" type="submit">Aforo</button></form>
+      {% if e == 'publicado' %}
+      <form method="post" action="{% url 'eventos:precio' evento|id %}" style="display:grid;grid-template-columns:1fr 90px auto;gap:8px">{% csrf_token %}
+        <select name="codigo">{% for l in evento.localidades %}<option value="{{ l.codigo }}">{{ l.nombre }} ({{ l.precio_c|dinero }})</option>{% endfor %}</select>
+        <input type="number" name="precio" step="0.50" min="0.5" placeholder="$" required><button class="btn" type="submit">Precio</button></form>{% endif %}
+      <p class="small muted" style="margin-top:10px">El aforo no puede bajar de lo vendido y el precio no puede ser menor al mínimo del organizador.</p>
+    </div>
+    {% endif %}
+    {% if ajustes %}
+    <div class="card card-pad"><h3 style="margin-bottom:12px">Historial de precios</h3>
+      <div class="timeline">{% for t in ajustes %}<div class="tl-item"><span class="tl-dot"><i class="ti ti-tag"></i></span>
+        <div><div class="t">{{ t.descripcion|truncatechars:70 }}</div><div class="d">{{ t.fecha|date:"d/m/Y H:i" }} · {{ t.usuario }} · {{ t.codigo }}</div></div></div>{% endfor %}</div></div>
+    {% endif %}
+    {% if es_gerente and e == 'publicado' or es_gerente and e == 'borrador' %}
+    <form method="post" action="{% url 'eventos:cancelar' evento|id %}" class="card card-pad" data-confirm="¿Cancelar el evento? Se cerrará la venta.">{% csrf_token %}
+      <h3>Cancelar evento</h3><p class="small text-2" style="margin:6px 0 10px">Se cierra la venta y las compras quedan listas para reembolso.</p>
+      <textarea name="motivo" placeholder="Motivo de la cancelación" required></textarea>
+      <button class="btn btn-danger btn-block mt" type="submit"><i class="ti ti-ban"></i>Cancelar evento</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

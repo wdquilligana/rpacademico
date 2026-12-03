@@ -1,0 +1,44 @@
+{% extends "tienda/base.html" %}{% load erp %}
+{% block title %}Tus entradas{% endblock %}
+{% block content %}
+<div class="sh-wrap" style="padding-top:32px;max-width:900px">
+  {% if venta.estado == 'pagada' %}
+  <div class="no-print" style="text-align:center;margin-bottom:26px">
+    <div class="kpi-icon tone-green" style="width:64px;height:64px;font-size:34px;border-radius:50%;margin:0 auto"><i class="ti ti-circle-check"></i></div>
+    <h1 style="font-size:30px;font-weight:800;margin-top:12px">¡Listo, {{ titular.nombres|primero }}! Tus entradas están confirmadas</h1>
+    <p class="text-2" style="margin-top:6px">Compra <b class="mono">{{ venta.codigo }}</b> · {{ venta.total_c|dinero }} · también las enviamos a <b>{{ titular.email }}</b></p>
+    <div class="actions" style="justify-content:center;margin-top:16px"><button class="btn btn-primary" onclick="window.print()"><i class="ti ti-download"></i>Descargar o imprimir</button>
+      <a class="btn" href="{% url 'tienda:mis_entradas' %}"><i class="ti ti-ticket"></i>Mis entradas</a><a class="btn" href="{% url 'tienda:inicio' %}">Seguir comprando</a></div>
+  </div>
+  {% elif venta.estado == 'pendiente' %}
+  <div class="pend-box">
+    <div class="kpi-icon tone-amber" style="width:64px;height:64px;font-size:32px;border-radius:50%;margin:0 auto"><i class="ti ti-hourglass-high"></i></div>
+    <h1 style="font-size:28px;font-weight:800;margin-top:12px">¡Reservamos tus entradas, {{ titular.nombres|primero }}!</h1>
+    <p class="text-2" style="margin:8px auto 0;max-width:560px">Registramos tu transferencia con el comprobante <b class="mono">{{ venta.pago.referencia }}</b> por <b>{{ venta.total_c|dinero }}</b>. Nuestro equipo la verificará en la cuenta recaudadora de TicketDrams y te enviaremos los tickets con QR a <b>{{ titular.email }}</b>.</p>
+    <div class="grid g-3" style="margin-top:20px;text-align:left">
+      <div class="card card-pad"><span class="small muted">Reserva</span><div class="strong mono">{{ venta.codigo }}</div></div>
+      <div class="card card-pad"><span class="small muted">Entradas reservadas</span><div class="strong">{% for it in venta.items %}{{ it.cantidad }} × {{ it.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
+      <div class="card card-pad"><span class="small muted">Reservadas hasta</span><div class="strong">{{ venta.vence|date:"d/m/Y H:i" }}</div></div></div>
+    <p class="small muted" style="margin-top:14px">Si no se verifica el depósito en {{ reglas.transferencia_horas }} horas, la reserva se anula y las entradas vuelven a la venta.</p>
+    <div class="actions" style="justify-content:center;margin-top:14px"><a class="btn btn-primary" href="{% url 'tienda:mis_entradas' %}"><i class="ti ti-ticket"></i>Mis entradas</a><a class="btn" href="{% url 'tienda:inicio' %}">Seguir viendo eventos</a></div>
+  </div>
+  {% elif venta.estado == 'rechazada' %}
+  <div class="callout danger"><i class="ti ti-alert-triangle"></i><div><b>No pudimos verificar tu transferencia.</b> {{ venta.verificacion.motivo|default:venta.pago.mensaje }}. La reserva {{ venta.codigo }} se anuló y no se emitieron tickets.</div></div>
+  {% elif venta.estado == 'reembolsada' %}
+  <div class="callout warning" style="margin-bottom:20px"><i class="ti ti-receipt-refund"></i><div><b>Esta compra fue reembolsada</b> el {{ venta.reembolso.fecha|date:"d/m/Y" }}. Los tickets ya no son válidos.</div></div>
+  {% endif %}
+  {% if tickets and venta.estado == 'pagada' %}<div class="wallet-bar no-print">
+    <div><b><i class="ti ti-device-mobile"></i> Lleva tus entradas en el celular</b><div class="small text-2">Guarda cada ticket como imagen en tu galería o billetera, y agrega el evento a tu calendario para no olvidarlo.</div></div>
+    <div class="actions"><a class="btn" href="{% url 'tienda:calendario' venta.token %}"><i class="ti ti-calendar-plus"></i>Añadir al calendario</a>
+      <button type="button" class="btn btn-primary" data-wallet-todos><i class="ti ti-wallet"></i>Guardar todos</button></div></div>{% endif %}
+  <div class="stack" style="gap:16px">{% for t in tickets %}{% include "ventas/_ticket.html" with wallet=1 %}{% endfor %}</div>
+  {% if venta.factura and venta.estado != 'rechazada' %}<div class="card card-pad mt fact-card"><i class="ti ti-file-invoice"></i><div><div class="small muted">Factura a nombre de</div>
+    <b>{{ venta.factura.razon_social }}</b> · {{ venta.factura.tipo_id }} {{ venta.factura.identificacion }}{% if venta.factura.email %} · se enviará a {{ venta.factura.email }}{% endif %}</div></div>{% endif %}
+  {% if tickets %}<div class="grid g-3 mt no-print">
+    <div class="card card-pad"><i class="ti ti-device-mobile" style="font-size:22px;color:var(--blue)"></i><h3 style="margin:6px 0 4px">Muestra el QR</h3><p class="small text-2">Desde tu celular o impreso. Cada código permite un solo ingreso.</p></div>
+    <div class="card card-pad"><i class="ti ti-clock" style="font-size:22px;color:var(--blue)"></i><h3 style="margin:6px 0 4px">Llega con tiempo</h3><p class="small text-2">Las puertas abren una hora antes del inicio.</p></div>
+    <div class="card card-pad"><i class="ti ti-receipt-off" style="font-size:22px;color:var(--blue)"></i><h3 style="margin:6px 0 4px">Política de devolución</h3><p class="small text-2">Puedes pedir la devolución desde <a href="{% url 'tienda:mis_entradas' %}">Mis entradas</a> dentro de las {{ reglas.devolucion_horas_compra }} h siguientes a tu compra.</p></div>
+  </div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/wallet.js?v=5"></script>{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Clientes{% endblock %}
+{% block crumbs %}<i class="ti ti-users"></i> Clientes <span>/</span> Clientes{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Clientes</h1><p>{{ total|num }} clientes registrados, {{ con_compras|num }} con compras. Se registran en la tienda online o en taquilla.</p></div>
+  <div class="actions"><a class="btn btn-primary" href="{% url 'clientes:nuevo' %}"><i class="ti ti-user-plus"></i>Nuevo cliente</a></div></div>
+<div class="card">
+  <form class="filters" method="get">
+    <div class="input-icon"><i class="ti ti-search"></i><input type="search" name="q" value="{{ q }}" placeholder="Nombre, cédula o correo"></div>
+    <select name="orden" onchange="this.form.submit()"><option value="">Orden alfabético</option><option value="valor" {% if orden == 'valor' %}selected{% endif %}>Mayor valor de compra</option></select>
+    <button class="btn" type="submit">Buscar</button>
+    {% if q %}<a class="btn btn-ghost" href="{% url 'clientes:lista' %}"><i class="ti ti-x"></i>Limpiar</a>{% endif %}
+    <span class="muted small" style="margin-left:auto">{{ clientes|length }} resultado{{ clientes|length|pluralize }}</span>
+  </form>
+  {% if clientes %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Cliente</th><th>Cédula</th><th>Contacto</th><th>Registro</th><th class="num">Compras</th><th class="num">Entradas</th><th class="num">Total comprado</th><th>Última compra</th></tr></thead>
+    <tbody>{% for c in clientes %}<tr data-href="{% url 'clientes:detalle' c|id %}">
+      <td><div class="who"><div class="avatar">{{ c.nombres|add:" "|add:c.apellidos|iniciales }}</div><div><b>{{ c.apellidos }} {{ c.nombres }}</b><span>{{ c.codigo }}</span></div></div></td>
+      <td class="mono">{{ c.cedula }}</td>
+      <td class="small text-2">{{ c.email }}<br>{{ c.telefono|default:"" }}</td>
+      <td class="small"><span class="pill {% if c.canal_registro == 'online' %}blue{% endif %}">{% if c.canal_registro == 'online' %}Online{% else %}Taquilla{% endif %}</span> <span class="muted">{{ c.fecha_registro|date:"M Y" }}</span></td>
+      <td class="num">{{ c.stats.compras }}</td><td class="num">{{ c.stats.entradas }}</td>
+      <td class="num strong">{{ c.stats.total_c|dinero }}</td>
+      <td class="text-2 small">{{ c.stats.ultima|date:"d/m/Y"|default:"—" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><i class="ti ti-user-search"></i><h3>No hay clientes que coincidan</h3></div>{% endif %}
+</div>
+{% endblock %}

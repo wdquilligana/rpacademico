@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Atención al cliente{% endblock %}
+{% block crumbs %}<i class="ti ti-headset"></i> Clientes <span>/</span> Atención al cliente{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Atención al cliente</h1><p>Reembolsos, reclamos y consultas. Aprobar un reembolso ejecuta la transacción en Ventas: anula los tickets y devuelve los cupos al evento.</p></div>
+  <div class="actions"><a class="btn btn-primary" href="{% url 'clientes:nueva_solicitud' %}"><i class="ti ti-plus"></i>Nueva solicitud</a></div></div>
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="card kpi"><span class="kpi-label">Abiertas</span><span class="kpi-value" style="font-size:22px;color:var(--warning)">{{ conteo.abierta }}</span><span class="kpi-foot">Sin respuesta todavía</span></div>
+  <div class="card kpi"><span class="kpi-label">En proceso</span><span class="kpi-value" style="font-size:22px">{{ conteo.en_proceso }}</span></div>
+  <div class="card kpi"><span class="kpi-label">Resueltas</span><span class="kpi-value" style="font-size:22px;color:var(--success)">{{ conteo.resuelta }}</span></div>
+  <div class="card kpi"><span class="kpi-label">Primera respuesta</span><span class="kpi-value" style="font-size:22px">{{ prom_respuesta|num:1 }} h</span><span class="kpi-foot">Tiempo promedio</span></div>
+</div>
+<div class="card">
+  <div class="filters"><div class="tabs">{% for k, n, c in filtros %}<a href="?estado={{ k }}" class="{% if estado == k %}on{% endif %}">{{ n }} <span class="count">{{ c }}</span></a>{% endfor %}</div></div>
+  {% if solicitudes %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Solicitud</th><th>Cliente</th><th>Tipo</th><th>Prioridad</th><th class="num">Tiempo</th><th>Estado</th></tr></thead>
+    <tbody>{% for s in solicitudes %}<tr data-href="{% url 'clientes:solicitud' s|id %}">
+      <td><div class="strong">{{ s.asunto|truncatechars:52 }}</div><div class="small muted"><span class="mono">{{ s.codigo }}</span> · {{ s.fecha|date:"d/m/Y H:i" }}{% if s.venta %} · {{ s.venta.codigo }}{% endif %}</div></td>
+      <td>{{ s.cliente.apellidos }} {{ s.cliente.nombres|primero }}</td>
+      <td><span class="pill {% if s.tipo == 'reembolso' %}blue{% endif %}">{{ tipos|get:s.tipo }}</span></td>
+      <td>{% estado s.prioridad %}</td>
+      <td class="num small {% if s.horas > 24 and s.estado == 'abierta' %}strong{% endif %}" style="{% if s.horas > 24 and s.estado == 'abierta' %}color:var(--danger){% endif %}">{% if s.horas < 48 %}{{ s.horas }} h{% else %}{% widthratio s.horas 24 1 %} días{% endif %}</td>
+      <td>{% estado s.estado %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><i class="ti ti-mood-happy"></i><h3>Nada pendiente</h3><p>Todas las solicitudes están atendidas.</p></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+<div class="field{% if field.errors %} has-error{% endif %}{% if full %} full{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="muted" style="font-weight:400">(opcional)</span>{% endif %}</label>
+  {{ field }}
+  {% if field.errors %}{% for e in field.errors %}<div class="err"><i class="ti ti-alert-circle"></i>{{ e }}</div>{% endfor %}
+  {% elif field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+</div>

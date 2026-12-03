@@ -1,0 +1,28 @@
+{% extends "correos/_base.html" %}{% load erp %}
+{% block cuerpo %}
+<p style="margin:0 0 6px;color:#16A34A;font-weight:bold;font-size:14px">&#10004; Compra confirmada</p>
+<h1 style="margin:0 0 10px;font-size:24px;line-height:1.25">¡Listo, {{ cliente.nombres|primero }}! Estas son tus entradas</h1>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#4B4766">Muestra cada código QR en la puerta del evento, desde tu celular o impreso. Cada código permite un solo ingreso.</p>
+<table role="presentation" width="100%" style="background:#F6F3FF;border-radius:12px;margin-bottom:20px"><tr><td style="padding:16px 18px">
+  <div style="font-size:18px;font-weight:bold">{{ evento.nombre }}</div>
+  <div style="font-size:14px;color:#4B4766;margin-top:6px">&#128197; {{ evento.fecha|larga|capfirst }} · {{ evento.fecha|date:"H:i" }}<br>&#128205; {{ evento.recinto }}, {{ evento.ciudad }}</div>
+</td></tr></table>
+{% for t in tickets %}
+<table role="presentation" width="100%" style="border:2px dashed #CFCAE0;border-radius:14px;margin-bottom:14px"><tr>
+  <td style="padding:16px 18px;vertical-align:middle">
+    <div style="font-size:11px;color:#7D7896;letter-spacing:1px">ENTRADA {{ forloop.counter }} DE {{ tickets|length }}</div>
+    <div style="font-size:18px;font-weight:bold;margin:4px 0">{{ t.localidad_nombre }}</div>
+    {% if t.asiento_txt %}<div style="display:inline-block;background:#F3EEFF;color:#5B21B6;font-weight:bold;font-size:14px;border-radius:6px;padding:3px 9px;margin-bottom:6px">{{ t.asiento_txt }}</div>{% endif %}
+    <div style="font-size:13px;color:#4B4766">Titular: {{ cliente.nombres }} {{ cliente.apellidos }}<br>Precio: {{ t.precio_c|dinero }}</div>
+    <div style="font-family:Courier New,monospace;font-weight:bold;font-size:15px;margin-top:8px;letter-spacing:1px">{{ t.codigo }}</div></td>
+  <td width="150" align="center" style="padding:10px"><img src="{{ qr|get:t.codigo }}" width="140" height="140" alt="QR {{ t.codigo }}" style="display:block"></td>
+</tr></table>{% endfor %}
+<table role="presentation" width="100%" style="margin-top:8px;font-size:14px">
+  {% for it in venta.items %}<tr><td style="padding:4px 0;color:#4B4766">{{ it.cantidad }} × {{ it.nombre }}</td><td align="right">{{ it.importe_c|dinero }}</td></tr>{% endfor %}
+  <tr><td style="padding:4px 0;color:#4B4766">Cargo por servicio</td><td align="right">{{ venta.cargo_c|dinero }}</td></tr>
+  <tr><td style="padding:10px 0 0;font-weight:bold;font-size:17px;border-top:1px solid #EEEAF6">Total pagado</td><td align="right" style="padding:10px 0 0;font-weight:bold;font-size:17px;border-top:1px solid #EEEAF6">{{ venta.total_c|dinero }}</td></tr>
+</table>
+<p style="margin:20px 0 0;font-size:13px;color:#7D7896">Compra {{ venta.codigo }} · {{ venta.fecha|date:"d/m/Y H:i" }}{% if venta.pago.marca %} · {{ venta.pago.marca }} ····{{ venta.pago.ultimos4 }}{% elif venta.metodo == 'transferencia' %} · Transferencia {{ venta.pago.referencia }}{% endif %}</p>
+{% if venta.factura %}<p style="margin:10px 0 0;font-size:13px;color:#7D7896">Factura a nombre de {{ venta.factura.razon_social }} · {{ venta.factura.tipo_id }} {{ venta.factura.identificacion }}</p>{% endif %}
+<p style="margin:16px 0 0"><a href="{{ sitio }}/compra/{{ venta.token }}/" style="display:inline-block;background:#7C3AED;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Ver mis tickets en la web</a></p>
+{% endblock %}

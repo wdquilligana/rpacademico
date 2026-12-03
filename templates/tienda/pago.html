@@ -1,0 +1,103 @@
+{% extends "tienda/base.html" %}{% load erp %}
+{% block title %}Pago · {{ evento.nombre }}{% endblock %}
+{% block content %}
+<div class="sh-wrap" style="padding-top:28px">
+  <a href="{% url 'tienda:evento' evento.codigo %}" class="small"><i class="ti ti-arrow-left"></i> Cambiar asientos</a>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 20px;flex-wrap:wrap;gap:10px"><h1 style="font-size:28px;font-weight:800">Pago seguro</h1>
+    <div class="steps-mini"><span>1 Asientos</span>›<span class="on">2 Pago</span>›<span>3 Tickets</span></div></div>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    <div class="grid g-side">
+      <div class="stack">
+        <div class="timer" id="timer" data-s="{{ segundos }}"><i class="ti ti-hourglass-high"></i><div style="flex:1"><div style="font-weight:700">Tus asientos están apartados</div><div class="small" style="opacity:.85">Completa el pago antes de que termine el tiempo o se liberarán.</div></div><b id="reloj">10:00</b></div>
+        {% if errores.pago %}<div class="form-error" style="margin:0" id="err"><i class="ti ti-credit-card-off" style="font-size:20px"></i><div><b>El pago no se completó.</b> {{ errores.pago }} No se te cobró nada y tus entradas siguen reservadas para ti: revisa los datos e inténtalo otra vez.</div></div>{% endif %}
+        <div class="card card-pad" style="display:flex;gap:14px;align-items:center">
+          <span class="avatar" style="width:44px;height:44px;background:linear-gradient(135deg,#7C3AED,#EC4899);color:#fff">{{ cliente.nombres|add:" "|add:cliente.apellidos|iniciales }}</span>
+          <div style="flex:1"><div class="strong">{{ cliente.nombres }} {{ cliente.apellidos }}</div><div class="small text-2">C.I. {{ cliente.cedula }} · Los tickets llegarán a <b>{{ cliente.email }}</b></div></div>
+          <a class="small" href="{% url 'tienda:salir' %}">No soy yo</a></div>
+        <div class="card"><div class="card-head"><div><h2>Método de pago</h2><p>No guardamos el número completo de tu tarjeta.</p></div><span style="display:flex;gap:6px;font-size:24px;color:var(--muted)"><i class="ti ti-brand-visa"></i><i class="ti ti-brand-mastercard"></i></span></div>
+          <div class="card-body">
+            <div class="pay-methods" style="grid-template-columns:1fr 1fr">
+              <label><input type="radio" name="metodo" value="tarjeta" {% if v.metodo != 'transferencia' %}checked{% endif %}><i class="ti ti-credit-card"></i>Tarjeta de crédito o débito</label>
+              <label><input type="radio" name="metodo" value="transferencia" {% if v.metodo == 'transferencia' %}checked{% endif %}><i class="ti ti-building-bank"></i>Transferencia bancaria</label></div>
+            <div class="form-grid mt" data-m="tarjeta">
+              <div class="field full"><label>Número de tarjeta</label><div class="input-icon"><i class="ti ti-credit-card"></i><input type="text" name="tarjeta_numero" inputmode="numeric" placeholder="1234 5678 9012 3456" value="{{ v.tarjeta_numero }}" autocomplete="cc-number"></div></div>
+              <div class="field"><label>Vencimiento</label><input type="text" name="tarjeta_vence" placeholder="MM/AA" value="{{ v.tarjeta_vence }}" autocomplete="cc-exp"></div>
+              <div class="field"><label>CVV</label><input type="password" name="tarjeta_cvv" placeholder="•••" maxlength="4" autocomplete="cc-csc"></div></div>
+            <div class="mt" data-m="transferencia" style="display:none">
+              <div class="bank-card">
+                <div class="bank-top"><div><span class="bank-tag">Cuenta recaudadora de TicketDrams</span><div class="bank-name"><i class="ti ti-building-bank"></i>{{ transferencia.banco }}</div></div>
+                  <div class="bank-amount"><span>Valor exacto</span><b>{{ cot.total_c|dinero }}</b></div></div>
+                <div class="bank-rows">
+                  <div><span>Tipo de cuenta</span><b>{{ transferencia.tipo_cuenta }}</b></div>
+                  <div><span>N.º de cuenta</span><b class="mono">{{ transferencia.numero }}</b><button type="button" class="copy" data-copy="{{ transferencia.numero }}"><i class="ti ti-copy"></i>Copiar</button></div>
+                  <div><span>Titular</span><b>{{ transferencia.titular }}</b></div>
+                  <div><span>C.I. del titular</span><b class="mono">{{ transferencia.cedula }}</b><button type="button" class="copy" data-copy="{{ transferencia.cedula }}"><i class="ti ti-copy"></i>Copiar</button></div>
+                  <div><span>Concepto / descripción</span><b class="mono">{{ transferencia.concepto }} {{ cliente.cedula }}</b><button type="button" class="copy" data-copy="{{ transferencia.concepto }} {{ cliente.cedula }}"><i class="ti ti-copy"></i>Copiar</button></div>
+                </div></div>
+              <ol class="bank-steps">
+                <li>Transfiere <b>{{ cot.total_c|dinero }}</b> desde la app o la web de tu banco con el concepto <b>{{ transferencia.concepto }} {{ cliente.cedula }}</b>.</li>
+                <li>Escribe abajo el número de comprobante y, si quieres, sube la captura.</li>
+                <li>Reservamos tus entradas {{ reglas.transferencia_horas }} h. Cuando verifiquemos el depósito te llegan los tickets con QR a <b>{{ cliente.email }}</b>.</li></ol>
+              <div class="form-grid">
+                <div class="field"><label>N.º de comprobante</label><input type="text" name="referencia" value="{{ v.referencia }}" placeholder="Ej.: 00123456" inputmode="numeric" maxlength="20"></div>
+                <div class="field"><label>Banco desde el que transfieres</label><select name="banco_origen">{% for b in bancos %}<option {% if v.banco_origen == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></div>
+                <div class="field full"><label>Captura del comprobante <span class="muted">(opcional · JPG o PNG)</span></label><input type="file" name="comprobante" accept="image/jpeg,image/png,image/webp"></div></div>
+            </div>
+            <div class="fact mt">
+              <div class="fact-h"><i class="ti ti-file-invoice"></i><div><b>Datos para la factura</b><div class="small muted">¿A nombre de quién emitimos la factura?</div></div></div>
+              <div class="pay-methods fact-op">
+                <label><input type="radio" name="f_tipo" value="cliente" {% if factura.tipo == 'cliente' %}checked{% endif %}><i class="ti ti-user"></i>A mi nombre</label>
+                <label><input type="radio" name="f_tipo" value="otro" {% if factura.tipo == 'otro' %}checked{% endif %}><i class="ti ti-building"></i>Otra persona o empresa</label>
+                <label><input type="radio" name="f_tipo" value="consumidor_final" {% if factura.tipo == 'consumidor_final' %}checked{% endif %}><i class="ti ti-receipt"></i>Consumidor final</label></div>
+              <div data-f="cliente" class="fact-box"><div class="small text-2">{{ cliente.nombres }} {{ cliente.apellidos }} · C.I. {{ cliente.cedula }} · {{ cliente.email }}</div>
+                <div class="field mt"><label>Dirección <span class="muted">(opcional)</span></label><input type="text" name="f_direccion_cliente" value="{{ v.f_direccion_cliente }}" placeholder="Ej.: Av. Amazonas N24-03 y Colón, Quito"></div></div>
+              <div data-f="otro" class="form-grid fact-box">
+                <div class="field"><label>Tipo de identificación</label><select name="f_tipo_id"><option {% if factura.tipo_id == 'Cédula' %}selected{% endif %}>Cédula</option><option {% if factura.tipo_id == 'RUC' %}selected{% endif %}>RUC</option><option {% if factura.tipo_id == 'Pasaporte' %}selected{% endif %}>Pasaporte</option></select></div>
+                <div class="field {% if errores.f_identificacion %}has-error{% endif %}"><label>Número</label><input type="text" name="f_identificacion" value="{{ factura.identificacion }}" inputmode="numeric" maxlength="20" placeholder="Cédula o RUC">{% if errores.f_identificacion %}<div class="err">{{ errores.f_identificacion }}</div>{% endif %}</div>
+                <div class="field full {% if errores.f_razon_social %}has-error{% endif %}"><label>Nombre o razón social</label><input type="text" name="f_razon_social" value="{{ factura.razon_social }}" placeholder="Ej.: Comercial Andina S.A.">{% if errores.f_razon_social %}<div class="err">{{ errores.f_razon_social }}</div>{% endif %}</div>
+                <div class="field full {% if errores.f_direccion %}has-error{% endif %}"><label>Dirección</label><input type="text" name="f_direccion" value="{{ factura.direccion }}">{% if errores.f_direccion %}<div class="err">{{ errores.f_direccion }}</div>{% endif %}</div>
+                <div class="field {% if errores.f_email %}has-error{% endif %}"><label>Correo para la factura</label><input type="email" name="f_email" value="{{ factura.email }}">{% if errores.f_email %}<div class="err">{{ errores.f_email }}</div>{% endif %}</div>
+                <div class="field"><label>Teléfono <span class="muted">(opcional)</span></label><input type="tel" name="f_telefono" value="{{ factura.telefono }}"></div></div>
+              <div data-f="consumidor_final" class="fact-box small text-2"><i class="ti ti-info-circle"></i> La factura se emite como <b>CONSUMIDOR FINAL</b> (9999999999999), sin datos personales.</div>
+            </div>
+            <label class="mt" style="display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--text-2);padding:12px;border-radius:10px;{% if errores.acepto %}background:var(--danger-bg){% else %}background:var(--surface-2){% endif %}"><input type="checkbox" name="acepto" {% if v.acepto %}checked{% endif %} style="margin-top:3px;accent-color:var(--blue);width:18px;height:18px">
+              <span>He leído y acepto los <a href="{% url 'tienda:terminos' %}" target="_blank">términos y condiciones</a>. Entiendo que <b>las entradas no son reembolsables</b>, salvo que pida la devolución dentro de las {{ reglas.devolucion_horas_compra }} horas siguientes a la compra o que el evento se cancele.</span></label>
+            {% if errores.acepto %}<div class="err small" style="color:var(--danger);margin-top:6px"><i class="ti ti-alert-circle"></i> {{ errores.acepto }}</div>{% endif %}
+          </div></div>
+      </div>
+      <div class="stack">
+        <div class="card" style="position:sticky;top:90px;overflow:hidden">
+          <div class="poster {{ evento.categoria|cat_clase }}" style="border-radius:0;padding:16px 20px;{% if evento.imagen_id %}background:linear-gradient(rgba(15,8,32,.55),rgba(15,8,32,.85)),url('/media/{{ evento.imagen_id }}/') center/cover{% endif %}"><b>{{ evento.nombre }}</b><div class="small" style="opacity:.92">{{ evento.recinto }} · {{ evento.fecha|date:"d/m/Y H:i" }}</div></div>
+          <div class="card-body"><div class="total-box">{% for l in cot.lineas %}<div><span class="text-2">{{ l.cantidad }} × {{ l.nombre }}</span><b>{{ l.importe_c|dinero }}</b></div>
+            {% if l.asientos_txt %}<div class="seat-mini">{% for a in l.asientos_txt %}<span><i class="ti ti-armchair"></i>{{ a }}</span>{% endfor %}</div>{% endif %}{% endfor %}
+            <div><span class="text-2">Cargo por servicio ({{ reglas.cargo_servicio_pct }}%)</span><b>{{ cot.cargo_c|dinero }}</b></div>
+            <div class="tot"><span>Total</span><span>{{ cot.total_c|dinero }}</span></div></div>
+            <button class="btn btn-lg btn-block btn-pink mt" type="submit" id="btn-pagar" data-t="Pagar {{ cot.total_c|dinero }}" data-r="Reservar y enviar comprobante"><i class="ti ti-lock"></i><span>Pagar {{ cot.total_c|dinero }}</span></button>
+            <p class="small muted" style="margin-top:10px;text-align:center"><i class="ti ti-shield-lock"></i> Conexión segura</p>
+            <details class="small muted" style="margin-top:6px"><summary style="cursor:pointer">Datos de prueba (demostración)</summary><p style="margin-top:6px">Tarjeta aprobada: <span class="mono">4111 1111 1111 1111</span> · rechazada: <span class="mono">4000 0000 0000 0002</span> · vencimiento 09/29 · CVV 123.</p></details></div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll("input[name=metodo]").forEach(function (r) { r.addEventListener("change", s); });
+function s() { var v = document.querySelector("input[name=metodo]:checked").value;
+  document.querySelectorAll("[data-m]").forEach(function (d) { d.style.display = d.dataset.m === v ? (d.classList.contains("form-grid") ? "grid" : "block") : "none"; });
+  var b = document.getElementById("btn-pagar"); b.querySelector("span").textContent = v === "transferencia" ? b.dataset.r : b.dataset.t; }
+document.querySelectorAll(".copy").forEach(function (c) { c.addEventListener("click", function () {
+  var t = c.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () {});
+  c.innerHTML = '<i class="ti ti-check"></i>Copiado'; setTimeout(function () { c.innerHTML = '<i class="ti ti-copy"></i>Copiar'; }, 1600); }); });
+document.querySelectorAll("input[name=f_tipo]").forEach(function (r) { r.addEventListener("change", f); });
+function f() { var v = document.querySelector("input[name=f_tipo]:checked").value;
+  document.querySelectorAll("[data-f]").forEach(function (d) { d.style.display = d.dataset.f === v ? (d.classList.contains("form-grid") ? "grid" : "block") : "none"; }); }
+f();
+(function () { var t = document.getElementById("timer"), s = parseInt(t.dataset.s), r = document.getElementById("reloj");
+  function tic() { var m = Math.floor(s / 60), x = s % 60; r.textContent = m + ":" + (x < 10 ? "0" : "") + x; t.classList.toggle("poco", s <= 120);
+    if (s <= 0) { location.href = "{% url 'tienda:pago' %}"; return; } s--; setTimeout(tic, 1000); }
+  tic(); })();
+s(); var e = document.getElementById("err"); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" });
+</script>
+{% endblock %}

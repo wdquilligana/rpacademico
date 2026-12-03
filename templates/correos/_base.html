@@ -1,0 +1,15 @@
+{% load erp %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{{ asunto }}</title></head>
+<body style="margin:0;padding:0;background:#F1EFF7;font-family:Arial,Helvetica,sans-serif;color:#160F2E">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1EFF7;padding:24px 10px"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden">
+  <tr><td style="background:#160F2E;padding:22px 28px">
+    <table role="presentation" width="100%"><tr>
+      <td style="font-size:22px;font-weight:bold;color:#ffffff"><span style="display:inline-block;background:#7C3AED;background:linear-gradient(135deg,#7C3AED,#EC4899);border-radius:9px;width:34px;height:34px;text-align:center;line-height:34px;margin-right:10px;font-size:18px">&#127915;</span>TicketDrams</td>
+      <td align="right" style="color:#C4B5FD;font-size:12px">Entradas para eventos en todo Ecuador</td></tr></table></td></tr>
+  <tr><td style="padding:30px 28px 10px">{% block cuerpo %}{% endblock %}</td></tr>
+  <tr><td style="padding:22px 28px 28px;color:#7D7896;font-size:12px;line-height:1.6;border-top:1px solid #EEEAF6">
+    Este correo fue enviado por TicketDrams S.A. a {{ cliente.email }}.<br>
+    Las entradas no son reembolsables, salvo dentro de las 24 h siguientes a la compra o si el evento se cancela.<br>
+    ¿Dudas? Escríbenos a soporte@ticketdrams.ec · Quito, Ecuador</td></tr>
+</table></td></tr></table></body></html>

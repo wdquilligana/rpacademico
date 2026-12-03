@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Libro de transacciones{% endblock %}
+{% block crumbs %}<i class="ti ti-list-details"></i> Auditoría <span>/</span> Libro de transacciones{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Libro de transacciones</h1><p>Registro del TPS. Cada transacción guarda el módulo de origen, el usuario y sus referencias al evento, la localidad, la venta y el cliente. Las rechazadas quedan como evidencia de las excepciones.</p></div>
+  <div class="actions"><span class="chip">{{ total|num }} transacciones</span><span class="chip" style="color:var(--danger)">{{ rechazadas|num }} rechazadas</span></div></div>
+<div class="card">
+  <form class="filters" method="get">
+    <div class="input-icon"><i class="ti ti-search"></i><input type="search" name="q" value="{{ q }}" placeholder="Código TX, venta o descripción"></div>
+    <select name="tipo" onchange="this.form.submit()"><option value="">Todos los tipos</option>{% for k, n in tipos %}<option value="{{ k }}" {% if tipo == k %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+    <select name="estado" onchange="this.form.submit()"><option value="">Aplicadas y rechazadas</option>
+      <option value="aplicada" {% if estado == 'aplicada' %}selected{% endif %}>Solo aplicadas</option>
+      <option value="rechazada" {% if estado == 'rechazada' %}selected{% endif %}>Solo rechazadas</option></select>
+    <button class="btn" type="submit">Filtrar</button>
+    {% if q or tipo or estado %}<a class="btn btn-ghost" href="{% url 'ventas:transacciones' %}"><i class="ti ti-x"></i>Limpiar</a>{% endif %}
+    <span class="muted small" style="margin-left:auto">Mostrando {{ txs|length }}</span>
+  </form>
+  {% include "ventas/_tabla_tx.html" with txs=txs %}
+</div>
+{% endblock %}

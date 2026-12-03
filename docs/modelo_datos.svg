@@ -1,0 +1,409 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1010" viewBox="0 0 1560 1010" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="1560" height="1010" fill="#fff"/>
+<text x="40" y="34" font-size="17" font-weight="700" fill="#160F2E">Modelo de datos · MongoDB (base ticketdrams) · cómo comparten datos los módulos</text>
+<g transform="translate(0,20)">
+<path d="M370 120 L430 120" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="380" y="136" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="420" y="136" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="366.4" y="95" width="67.2" height="20" rx="10" fill="#F3EEFF"/>
+<text x="400" y="109" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">organiza</text>
+<path d="M205 300 L205 272 L430 272" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="215" y="292" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="420" y="288" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<rect x="290.8" y="261" width="54.400000000000006" height="20" rx="10" fill="#F3EEFF"/>
+<text x="318" y="275" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">afiche</text>
+<path d="M370 560 L430 560" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="380" y="576" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="420" y="576" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="372.8" y="535" width="54.400000000000006" height="20" rx="10" fill="#F3EEFF"/>
+<text x="400" y="549" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">compra</text>
+<path d="M600 282 L600 370" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="612" y="296" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="612" y="364" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="556.8" y="319" width="86.4" height="20" rx="10" fill="#F3EEFF"/>
+<text x="600" y="333" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">se vende en</text>
+<path d="M760 470 L790 470 L790 140 L820 140" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="772" y="486" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="810" y="134" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="766.0" y="289" width="48.0" height="20" rx="10" fill="#F3EEFF"/>
+<text x="790" y="303" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">emite</text>
+<path d="M760 520 L820 520" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="770" y="536" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="810" y="536" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="756.4" y="495" width="67.2" height="20" rx="10" fill="#F3EEFF"/>
+<text x="790" y="509" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">registra</text>
+<path d="M600 650 L600 680" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="588" y="664" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="588" y="678" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="625.0" y="654" width="80.0" height="20" rx="10" fill="#F3EEFF"/>
+<text x="665" y="668" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">reclamo de</text>
+<path d="M760 690 L820 690" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="770" y="706" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="810" y="706" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="756.4" y="665" width="67.2" height="20" rx="10" fill="#F3EEFF"/>
+<text x="790" y="679" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">notifica</text>
+<path d="M760 100 L790 100 L790 30 L1360 30 L1360 60" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="772" y="94" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="1372" y="54" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="969.2" y="19" width="201.60000000000002" height="20" rx="10" fill="#F3EEFF"/>
+<text x="1070" y="33" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">analiza el evento (evento_id)</text>
+<path d="M205 646 L205 900 L1000 900 L1000 820" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="215" y="666" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">1</text>
+<text x="1012" y="840" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="middle">N</text>
+<rect x="444.79999999999995" y="889" width="310.40000000000003" height="20" rx="10" fill="#F3EEFF"/>
+<text x="600" y="903" font-size="11" font-weight="600" fill="#4C1D95" text-anchor="middle">cliente_id en tickets, transacciones y correos</text>
+<rect x="40" y="60" width="330" height="180" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M40 70 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="54" y="80" font-size="14" font-weight="700" fill="#fff">usuarios</text>
+<text x="54" y="96" font-size="10.5" fill="#C4B5FD">Seguridad · admin y organizadores</text>
+<rect x="50" y="110" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="65" y="121" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="88" y="121" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="358" y="121" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="41" y="128" width="328" height="21" fill="#FAF8FE"/>
+<rect x="50" y="131" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="65" y="142" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="88" y="142" font-size="11.5" font-weight="500" fill="#160F2E">username</text>
+<text x="358" y="142" font-size="11" fill="#6B6488" text-anchor="end">string</text>
+<text x="88" y="163" font-size="11.5" font-weight="500" fill="#160F2E">nombre / empresa</text>
+<text x="358" y="163" font-size="11" fill="#6B6488" text-anchor="end">string</text>
+<rect x="41" y="170" width="328" height="21" fill="#FAF8FE"/>
+<text x="88" y="184" font-size="11.5" font-weight="500" fill="#160F2E">rol</text>
+<text x="358" y="184" font-size="11" fill="#6B6488" text-anchor="end">admin | organizador</text>
+<text x="88" y="205" font-size="11.5" font-weight="500" fill="#160F2E">password</text>
+<text x="358" y="205" font-size="11" fill="#6B6488" text-anchor="end">hash PBKDF2</text>
+<rect x="41" y="212" width="328" height="21" fill="#FAF8FE"/>
+<text x="88" y="226" font-size="11.5" font-weight="500" fill="#160F2E">activo</text>
+<text x="358" y="226" font-size="11" fill="#6B6488" text-anchor="end">bool</text>
+<rect x="430" y="60" width="330" height="264" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M430 70 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="444" y="80" font-size="14" font-weight="700" fill="#fff">eventos</text>
+<text x="444" y="96" font-size="10.5" fill="#C4B5FD">Módulo Eventos (inventario)</text>
+<rect x="440" y="110" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="455" y="121" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="478" y="121" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="748" y="121" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="431" y="128" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="131" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="455" y="142" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="478" y="142" font-size="11.5" font-weight="500" fill="#160F2E">codigo</text>
+<text x="748" y="142" font-size="11" fill="#6B6488" text-anchor="end">EVT-0001</text>
+<rect x="440" y="152" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="455" y="163" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="478" y="163" font-size="11.5" font-weight="600" fill="#160F2E">organizador_id</text>
+<text x="748" y="163" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → usuarios</text>
+<rect x="431" y="170" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="173" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="455" y="184" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="478" y="184" font-size="11.5" font-weight="600" fill="#160F2E">imagen_id</text>
+<text x="748" y="184" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → imagenes</text>
+<text x="478" y="205" font-size="11.5" font-weight="500" fill="#160F2E">nombre / categoria</text>
+<text x="748" y="205" font-size="11" fill="#6B6488" text-anchor="end">string</text>
+<rect x="431" y="212" width="328" height="21" fill="#FAF8FE"/>
+<text x="478" y="226" font-size="11.5" font-weight="500" fill="#160F2E">recinto / ciudad / fecha</text>
+<text x="748" y="226" font-size="11" fill="#6B6488" text-anchor="end">string / datetime</text>
+<text x="478" y="247" font-size="11.5" font-weight="500" fill="#160F2E">estado</text>
+<text x="748" y="247" font-size="11" fill="#6B6488" text-anchor="end">borrador → publicado → …</text>
+<rect x="431" y="254" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="257" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="455" y="268" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="478" y="268" font-size="11.5" font-weight="500" fill="#160F2E">localidades[ ]</text>
+<text x="748" y="268" font-size="11" fill="#6B6488" text-anchor="end">codigo, nombre, aforo,</text>
+<text x="478" y="289" font-size="11.5" font-weight="500" fill="#160F2E"></text>
+<text x="748" y="289" font-size="11" fill="#6B6488" text-anchor="end">precio_c, precio_min_c,</text>
+<rect x="431" y="296" width="328" height="21" fill="#FAF8FE"/>
+<text x="478" y="310" font-size="11.5" font-weight="500" fill="#160F2E"></text>
+<text x="748" y="310" font-size="11" fill="#6B6488" text-anchor="end">vendidas, disponibles</text>
+<rect x="40" y="300" width="330" height="117" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M40 310 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="54" y="320" font-size="14" font-weight="700" fill="#fff">imagenes</text>
+<text x="54" y="336" font-size="10.5" fill="#C4B5FD">Afiches y comprobantes</text>
+<rect x="50" y="350" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="65" y="361" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="88" y="361" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="358" y="361" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="41" y="368" width="328" height="21" fill="#FAF8FE"/>
+<text x="88" y="382" font-size="11.5" font-weight="500" fill="#160F2E">contenido</text>
+<text x="358" y="382" font-size="11" fill="#6B6488" text-anchor="end">Binary (JPG/PNG)</text>
+<text x="88" y="403" font-size="11.5" font-weight="500" fill="#160F2E">mime / nombre / bytes</text>
+<text x="358" y="403" font-size="11" fill="#6B6488" text-anchor="end">string / int</text>
+<rect x="40" y="470" width="330" height="222" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M40 480 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="54" y="490" font-size="14" font-weight="700" fill="#fff">clientes</text>
+<text x="54" y="506" font-size="10.5" fill="#C4B5FD">Módulo Clientes (CRM)</text>
+<rect x="50" y="520" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="65" y="531" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="88" y="531" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="358" y="531" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="41" y="538" width="328" height="21" fill="#FAF8FE"/>
+<rect x="50" y="541" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="65" y="552" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="88" y="552" font-size="11.5" font-weight="500" fill="#160F2E">codigo</text>
+<text x="358" y="552" font-size="11" fill="#6B6488" text-anchor="end">CLI-00001</text>
+<rect x="50" y="562" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="65" y="573" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="88" y="573" font-size="11.5" font-weight="500" fill="#160F2E">cedula</text>
+<text x="358" y="573" font-size="11" fill="#6B6488" text-anchor="end">string(10)</text>
+<rect x="41" y="580" width="328" height="21" fill="#FAF8FE"/>
+<rect x="50" y="583" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="65" y="594" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="88" y="594" font-size="11.5" font-weight="500" fill="#160F2E">email</text>
+<text x="358" y="594" font-size="11" fill="#6B6488" text-anchor="end">string</text>
+<text x="88" y="615" font-size="11.5" font-weight="500" fill="#160F2E">nombres / apellidos</text>
+<text x="358" y="615" font-size="11" fill="#6B6488" text-anchor="end">string</text>
+<rect x="41" y="622" width="328" height="21" fill="#FAF8FE"/>
+<text x="88" y="636" font-size="11.5" font-weight="500" fill="#160F2E">password</text>
+<text x="358" y="636" font-size="11" fill="#6B6488" text-anchor="end">hash PBKDF2</text>
+<rect x="50" y="646" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="65" y="657" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="88" y="657" font-size="11.5" font-weight="500" fill="#160F2E">recuperacion</text>
+<text x="358" y="657" font-size="11" fill="#6B6488" text-anchor="end">{hash, vence}</text>
+<rect x="41" y="664" width="328" height="21" fill="#FAF8FE"/>
+<text x="88" y="678" font-size="11.5" font-weight="500" fill="#160F2E">canal_registro</text>
+<text x="358" y="678" font-size="11" fill="#6B6488" text-anchor="end">tienda | taquilla</text>
+<rect x="430" y="370" width="330" height="285" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M430 380 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="444" y="390" font-size="14" font-weight="700" fill="#fff">ventas</text>
+<text x="444" y="406" font-size="10.5" fill="#C4B5FD">Módulo Ventas y pagos (TPS)</text>
+<rect x="440" y="420" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="455" y="431" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="478" y="431" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="748" y="431" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="431" y="438" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="441" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="455" y="452" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="478" y="452" font-size="11.5" font-weight="500" fill="#160F2E">codigo</text>
+<text x="748" y="452" font-size="11" fill="#6B6488" text-anchor="end">V-000001</text>
+<rect x="440" y="462" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="455" y="473" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="478" y="473" font-size="11.5" font-weight="600" fill="#160F2E">evento_id</text>
+<text x="748" y="473" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → eventos</text>
+<rect x="431" y="480" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="483" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="455" y="494" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="478" y="494" font-size="11.5" font-weight="600" fill="#160F2E">cliente_id</text>
+<text x="748" y="494" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → clientes</text>
+<rect x="440" y="504" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="455" y="515" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="478" y="515" font-size="11.5" font-weight="500" fill="#160F2E">items[ ]</text>
+<text x="748" y="515" font-size="11" fill="#6B6488" text-anchor="end">localidad, cantidad, precio_c</text>
+<rect x="431" y="522" width="328" height="21" fill="#FAF8FE"/>
+<text x="478" y="536" font-size="11.5" font-weight="500" fill="#160F2E">subtotal_c / cargo_c / total_c</text>
+<text x="748" y="536" font-size="11" fill="#6B6488" text-anchor="end">int (centavos)</text>
+<text x="478" y="557" font-size="11.5" font-weight="500" fill="#160F2E">metodo / canal</text>
+<text x="748" y="557" font-size="11" fill="#6B6488" text-anchor="end">tarjeta | transferencia …</text>
+<rect x="431" y="564" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="567" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="455" y="578" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="478" y="578" font-size="11.5" font-weight="500" fill="#160F2E">pago</text>
+<text x="748" y="578" font-size="11" fill="#6B6488" text-anchor="end">{referencia, comprobante_id…}</text>
+<text x="478" y="599" font-size="11.5" font-weight="500" fill="#160F2E">estado</text>
+<text x="748" y="599" font-size="11" fill="#6B6488" text-anchor="end">pendiente | pagada | …</text>
+<rect x="431" y="606" width="328" height="21" fill="#FAF8FE"/>
+<text x="478" y="620" font-size="11.5" font-weight="500" fill="#160F2E">vence</text>
+<text x="748" y="620" font-size="11" fill="#6B6488" text-anchor="end">datetime (reserva 24 h)</text>
+<rect x="440" y="630" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="455" y="641" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="478" y="641" font-size="11.5" font-weight="600" fill="#160F2E">transaccion</text>
+<text x="748" y="641" font-size="11" fill="#6B6488" text-anchor="end">TX-… → transacciones</text>
+<rect x="820" y="60" width="330" height="222" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M820 70 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="834" y="80" font-size="14" font-weight="700" fill="#fff">tickets</text>
+<text x="834" y="96" font-size="10.5" fill="#C4B5FD">Entradas con QR</text>
+<rect x="830" y="110" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="845" y="121" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="868" y="121" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="1138" y="121" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="821" y="128" width="328" height="21" fill="#FAF8FE"/>
+<rect x="830" y="131" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="845" y="142" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="868" y="142" font-size="11.5" font-weight="500" fill="#160F2E">codigo</text>
+<text x="1138" y="142" font-size="11" fill="#6B6488" text-anchor="end">TD-XXXX-XXXX (QR)</text>
+<rect x="830" y="152" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="845" y="163" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="868" y="163" font-size="11.5" font-weight="600" fill="#160F2E">venta_id</text>
+<text x="1138" y="163" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → ventas</text>
+<rect x="821" y="170" width="328" height="21" fill="#FAF8FE"/>
+<rect x="830" y="173" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="845" y="184" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="868" y="184" font-size="11.5" font-weight="600" fill="#160F2E">evento_id</text>
+<text x="1138" y="184" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → eventos</text>
+<rect x="830" y="194" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="845" y="205" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="868" y="205" font-size="11.5" font-weight="600" fill="#160F2E">cliente_id</text>
+<text x="1138" y="205" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → clientes</text>
+<rect x="821" y="212" width="328" height="21" fill="#FAF8FE"/>
+<text x="868" y="226" font-size="11.5" font-weight="500" fill="#160F2E">localidad / precio_c</text>
+<text x="1138" y="226" font-size="11" fill="#6B6488" text-anchor="end">string / int</text>
+<text x="868" y="247" font-size="11.5" font-weight="500" fill="#160F2E">estado</text>
+<text x="1138" y="247" font-size="11" fill="#6B6488" text-anchor="end">valido | usado | anulado</text>
+<rect x="821" y="254" width="328" height="21" fill="#FAF8FE"/>
+<text x="868" y="268" font-size="11.5" font-weight="500" fill="#160F2E">fecha_uso / validado_por</text>
+<text x="1138" y="268" font-size="11" fill="#6B6488" text-anchor="end">datetime / username</text>
+<rect x="820" y="340" width="330" height="264" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M820 350 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="834" y="360" font-size="14" font-weight="700" fill="#fff">transacciones</text>
+<text x="834" y="376" font-size="10.5" fill="#C4B5FD">Libro de transacciones (auditoría)</text>
+<rect x="830" y="390" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="845" y="401" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="868" y="401" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="1138" y="401" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="821" y="408" width="328" height="21" fill="#FAF8FE"/>
+<rect x="830" y="411" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="845" y="422" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="868" y="422" font-size="11.5" font-weight="500" fill="#160F2E">codigo</text>
+<text x="1138" y="422" font-size="11" fill="#6B6488" text-anchor="end">TX-000001</text>
+<text x="868" y="443" font-size="11.5" font-weight="500" fill="#160F2E">tipo</text>
+<text x="1138" y="443" font-size="11" fill="#6B6488" text-anchor="end">VENTA | RESERVA | REEMBOLSO …</text>
+<rect x="821" y="450" width="328" height="21" fill="#FAF8FE"/>
+<text x="868" y="464" font-size="11.5" font-weight="500" fill="#160F2E">modulo_origen</text>
+<text x="1138" y="464" font-size="11" fill="#6B6488" text-anchor="end">ventas | eventos | acceso</text>
+<rect x="830" y="474" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="845" y="485" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="868" y="485" font-size="11.5" font-weight="600" fill="#160F2E">venta_id</text>
+<text x="1138" y="485" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → ventas</text>
+<rect x="821" y="492" width="328" height="21" fill="#FAF8FE"/>
+<rect x="830" y="495" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="845" y="506" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="868" y="506" font-size="11.5" font-weight="600" fill="#160F2E">evento_id</text>
+<text x="1138" y="506" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → eventos</text>
+<rect x="830" y="516" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="845" y="527" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="868" y="527" font-size="11.5" font-weight="600" fill="#160F2E">cliente_id</text>
+<text x="1138" y="527" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → clientes</text>
+<rect x="821" y="534" width="328" height="21" fill="#FAF8FE"/>
+<text x="868" y="548" font-size="11.5" font-weight="500" fill="#160F2E">monto_c / cantidad</text>
+<text x="1138" y="548" font-size="11" fill="#6B6488" text-anchor="end">int</text>
+<text x="868" y="569" font-size="11.5" font-weight="500" fill="#160F2E">estado / error</text>
+<text x="1138" y="569" font-size="11" fill="#6B6488" text-anchor="end">aplicada | rechazada</text>
+<rect x="821" y="576" width="328" height="21" fill="#FAF8FE"/>
+<text x="868" y="590" font-size="11.5" font-weight="500" fill="#160F2E">usuario / fecha</text>
+<text x="1138" y="590" font-size="11" fill="#6B6488" text-anchor="end">username / datetime</text>
+<rect x="430" y="680" width="330" height="180" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M430 690 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="444" y="700" font-size="14" font-weight="700" fill="#fff">solicitudes</text>
+<text x="444" y="716" font-size="10.5" fill="#C4B5FD">Atención al cliente</text>
+<rect x="440" y="730" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="455" y="741" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="478" y="741" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="748" y="741" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="431" y="748" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="751" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="455" y="762" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="478" y="762" font-size="11.5" font-weight="500" fill="#160F2E">codigo</text>
+<text x="748" y="762" font-size="11" fill="#6B6488" text-anchor="end">SOL-0001</text>
+<rect x="440" y="772" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="455" y="783" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="478" y="783" font-size="11.5" font-weight="600" fill="#160F2E">cliente_id</text>
+<text x="748" y="783" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → clientes</text>
+<rect x="431" y="790" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="793" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="455" y="804" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="478" y="804" font-size="11.5" font-weight="600" fill="#160F2E">venta_id</text>
+<text x="748" y="804" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → ventas</text>
+<text x="478" y="825" font-size="11.5" font-weight="500" fill="#160F2E">tipo / estado</text>
+<text x="748" y="825" font-size="11" fill="#6B6488" text-anchor="end">devolucion | consulta …</text>
+<rect x="431" y="832" width="328" height="21" fill="#FAF8FE"/>
+<rect x="440" y="835" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="455" y="846" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="478" y="846" font-size="11.5" font-weight="500" fill="#160F2E">mensajes[ ]</text>
+<text x="748" y="846" font-size="11" fill="#6B6488" text-anchor="end">autor, texto, fecha</text>
+<rect x="820" y="640" width="330" height="180" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M820 650 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v32 h-330 z" fill="#160F2E"/>
+<text x="834" y="660" font-size="14" font-weight="700" fill="#fff">correos</text>
+<text x="834" y="676" font-size="10.5" fill="#C4B5FD">Notificaciones</text>
+<rect x="830" y="690" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="845" y="701" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="868" y="701" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="1138" y="701" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="821" y="708" width="328" height="21" fill="#FAF8FE"/>
+<rect x="830" y="711" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="845" y="722" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="868" y="722" font-size="11.5" font-weight="600" fill="#160F2E">cliente_id</text>
+<text x="1138" y="722" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → clientes</text>
+<rect x="830" y="732" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="845" y="743" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="868" y="743" font-size="11.5" font-weight="600" fill="#160F2E">venta_id</text>
+<text x="1138" y="743" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → ventas</text>
+<rect x="821" y="750" width="328" height="21" fill="#FAF8FE"/>
+<text x="868" y="764" font-size="11.5" font-weight="500" fill="#160F2E">tipo</text>
+<text x="1138" y="764" font-size="11" fill="#6B6488" text-anchor="end">tickets | transferencia …</text>
+<text x="868" y="785" font-size="11.5" font-weight="500" fill="#160F2E">para / asunto / html</text>
+<text x="1138" y="785" font-size="11" fill="#6B6488" text-anchor="end">string</text>
+<rect x="821" y="792" width="328" height="21" fill="#FAF8FE"/>
+<text x="868" y="806" font-size="11.5" font-weight="500" fill="#160F2E">estado</text>
+<text x="1138" y="806" font-size="11" fill="#6B6488" text-anchor="end">enviado | fallido</text>
+<rect x="1200" y="60" width="320" height="222" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M1200 70 a10 10 0 0 1 10 -10 h300 a10 10 0 0 1 10 10 v32 h-320 z" fill="#160F2E"/>
+<text x="1214" y="80" font-size="14" font-weight="700" fill="#fff">decisiones</text>
+<text x="1214" y="96" font-size="10.5" fill="#C4B5FD">Gerencia · DSS de precios</text>
+<rect x="1210" y="110" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="1225" y="121" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="1248" y="121" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="1508" y="121" font-size="11" fill="#6B6488" text-anchor="end">ObjectId</text>
+<rect x="1201" y="128" width="318" height="21" fill="#FAF8FE"/>
+<rect x="1210" y="131" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="1225" y="142" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="1248" y="142" font-size="11.5" font-weight="600" fill="#160F2E">evento_id</text>
+<text x="1508" y="142" font-size="11" fill="#6B6488" text-anchor="end">ObjectId → eventos</text>
+<text x="1248" y="163" font-size="11.5" font-weight="500" fill="#160F2E">localidad</text>
+<text x="1508" y="163" font-size="11" fill="#6B6488" text-anchor="end">codigo de localidad</text>
+<rect x="1201" y="170" width="318" height="21" fill="#FAF8FE"/>
+<rect x="1210" y="173" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="1225" y="184" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="1248" y="184" font-size="11.5" font-weight="500" fill="#160F2E">supuestos</text>
+<text x="1508" y="184" font-size="11" fill="#6B6488" text-anchor="end">{elasticidad, ajuste, ocup.}</text>
+<rect x="1210" y="194" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="1225" y="205" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="1248" y="205" font-size="11.5" font-weight="500" fill="#160F2E">datos</text>
+<text x="1508" y="205" font-size="11" fill="#6B6488" text-anchor="end">{ritmo, días, disponibles}</text>
+<rect x="1201" y="212" width="318" height="21" fill="#FAF8FE"/>
+<rect x="1210" y="215" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="1225" y="226" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="1248" y="226" font-size="11.5" font-weight="500" fill="#160F2E">recomendada</text>
+<text x="1508" y="226" font-size="11" fill="#6B6488" text-anchor="end">{estrategia, precio, ingreso}</text>
+<text x="1248" y="247" font-size="11.5" font-weight="500" fill="#160F2E">aplicada</text>
+<text x="1508" y="247" font-size="11" fill="#6B6488" text-anchor="end">bool → AJUSTE_PRECIO</text>
+<rect x="1201" y="254" width="318" height="21" fill="#FAF8FE"/>
+<text x="1248" y="268" font-size="11.5" font-weight="500" fill="#160F2E">usuario / fecha</text>
+<text x="1508" y="268" font-size="11" fill="#6B6488" text-anchor="end">string / datetime</text>
+<rect x="1200" y="330" width="320" height="96" rx="10" fill="#fff" stroke="#D9D3EA" stroke-width="1.3"/>
+<path d="M1200 340 a10 10 0 0 1 10 -10 h300 a10 10 0 0 1 10 10 v32 h-320 z" fill="#160F2E"/>
+<text x="1214" y="350" font-size="14" font-weight="700" fill="#fff">contadores</text>
+<text x="1214" y="366" font-size="10.5" fill="#C4B5FD">Códigos legibles</text>
+<rect x="1210" y="380" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="1225" y="391" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="1248" y="391" font-size="11.5" font-weight="600" fill="#160F2E">_id</text>
+<text x="1508" y="391" font-size="11" fill="#6B6488" text-anchor="end">EVT | V | TX | CLI | SOL</text>
+<rect x="1201" y="398" width="318" height="21" fill="#FAF8FE"/>
+<text x="1248" y="412" font-size="11.5" font-weight="500" fill="#160F2E">seq</text>
+<text x="1508" y="412" font-size="11" fill="#6B6488" text-anchor="end">int</text>
+<rect x="1200" y="460" width="320" height="300" rx="12" fill="#FAF7FF" stroke="#D9D3EA"/>
+<text x="1218" y="490" font-size="13.5" font-weight="700" fill="#160F2E">Datos compartidos entre módulos</text>
+<text x="1218" y="509" font-size="11" font-weight="500" fill="#160F2E"></text>
+<text x="1218" y="528" font-size="11.5" font-weight="500" fill="#160F2E">• evento_id une Eventos, Ventas, Tickets,</text>
+<text x="1218" y="547" font-size="11.5" font-weight="500" fill="#160F2E">  Transacciones y el DSS.</text>
+<text x="1218" y="566" font-size="11.5" font-weight="500" fill="#160F2E">• cliente_id une Clientes (CRM) con sus</text>
+<text x="1218" y="585" font-size="11.5" font-weight="500" fill="#160F2E">  ventas, tickets, solicitudes y correos.</text>
+<text x="1218" y="604" font-size="11.5" font-weight="500" fill="#160F2E">• Una venta descuenta localidades[ ].disponibles</text>
+<text x="1218" y="623" font-size="11.5" font-weight="500" fill="#160F2E">  y suma vendidas en eventos (inventario).</text>
+<text x="1218" y="642" font-size="11.5" font-weight="500" fill="#160F2E">• Cada cambio deja un TX-… en transacciones</text>
+<text x="1218" y="661" font-size="11.5" font-weight="500" fill="#160F2E">  con venta_id: trazabilidad completa.</text>
+<text x="1218" y="680" font-size="11.5" font-weight="500" fill="#160F2E">• El MIS lee eventos, ventas y transacciones;</text>
+<text x="1218" y="699" font-size="11.5" font-weight="500" fill="#160F2E">  el DSS guarda su decisión en decisiones y</text>
+<text x="1218" y="718" font-size="11.5" font-weight="500" fill="#160F2E">  al aplicarla cambia el precio (AJUSTE_PRECIO).</text>
+</g>
+<rect x="40" y="971" width="30" height="15" rx="4" fill="#160F2E"/>
+<text x="55" y="982" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="78" y="982" font-size="12" fill="#4B4766">Identificador (_id)</text>
+<rect x="250" y="971" width="30" height="15" rx="4" fill="#7C3AED"/>
+<text x="265" y="982" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="288" y="982" font-size="12" fill="#4B4766">Referencia a otra colección</text>
+<rect x="460" y="971" width="30" height="15" rx="4" fill="#E8F6EC"/>
+<text x="475" y="982" font-size="9" font-weight="700" fill="#15803D" text-anchor="middle">UQ</text>
+<text x="498" y="982" font-size="12" fill="#4B4766">Índice único</text>
+<rect x="670" y="971" width="30" height="15" rx="4" fill="#FEF3E2"/>
+<text x="685" y="982" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">EMB</text>
+<text x="708" y="982" font-size="12" fill="#4B4766">Documento embebido</text>
+<text x="880" y="982" font-size="12" fill="#4B4766">Montos en centavos (int) · 1 — N = uno a muchos</text>
+</svg>

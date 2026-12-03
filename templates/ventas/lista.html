@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Ventas y pagos{% endblock %}
+{% block crumbs %}<i class="ti ti-receipt-2"></i> Operación <span>/</span> Ventas y pagos{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Ventas y pagos</h1><p>Todas las compras de la tienda online y de taquilla. Las rechazadas quedan registradas: su cupo volvió al inventario.</p></div>
+  <div class="actions"><a class="btn btn-primary" href="{% url 'ventas:nueva' %}"><i class="ti ti-ticket"></i>Vender en taquilla</a></div></div>
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="card kpi"><span class="kpi-label">Ventas del mes</span><span class="kpi-value" style="font-size:22px">{{ mes_total_c|dinero }}</span><span class="kpi-foot">Pagadas, sin reembolsos</span></div>
+  <div class="card kpi"><span class="kpi-label">Entradas emitidas</span><span class="kpi-value" style="font-size:22px">{{ mes_entradas|num }}</span><span class="kpi-foot">En el mes</span></div>
+  <div class="card kpi"><span class="kpi-label">Comisión TicketDrams</span><span class="kpi-value" style="font-size:22px">{{ mes_cargo_c|dinero }}</span><span class="kpi-foot">Cargo por servicio</span></div>
+  <div class="card kpi"><span class="kpi-label">Pagos rechazados</span><span class="kpi-value" style="font-size:22px;color:var(--danger)">{{ mes_rechazadas }}</span><span class="kpi-foot">En el mes</span></div>
+</div>
+<div class="card">
+  <form class="filters" method="get">
+    <div class="input-icon"><i class="ti ti-search"></i><input type="search" name="q" value="{{ q }}" placeholder="Código de venta o nombre del evento"></div>
+    <select name="estado" onchange="this.form.submit()"><option value="">Todos los estados</option>
+      <option value="pagada" {% if estado == 'pagada' %}selected{% endif %}>Pagadas</option>
+      <option value="rechazada" {% if estado == 'rechazada' %}selected{% endif %}>Rechazadas</option>
+      <option value="reembolsada" {% if estado == 'reembolsada' %}selected{% endif %}>Reembolsadas</option></select>
+    <select name="canal" onchange="this.form.submit()"><option value="">Todos los canales</option>
+      <option value="online" {% if canal == 'online' %}selected{% endif %}>Tienda online</option>
+      <option value="taquilla" {% if canal == 'taquilla' %}selected{% endif %}>Taquilla</option></select>
+    <button class="btn" type="submit">Filtrar</button>
+    {% if q or estado or canal %}<a class="btn btn-ghost" href="{% url 'ventas:lista' %}"><i class="ti ti-x"></i>Limpiar</a>{% endif %}
+    <span class="muted small" style="margin-left:auto">Mostrando {{ ventas|length }}</span>
+  </form>
+  {% include "ventas/_tabla_ventas.html" with ventas=ventas %}
+</div>
+{% endblock %}

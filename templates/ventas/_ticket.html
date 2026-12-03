@@ -1,0 +1,26 @@
+{% load erp %}<div class="ticket {% if t.estado == 'anulado' %}anulado{% endif %}">
+  {% if t.estado == 'anulado' %}<span class="sello" style="color:var(--danger)">ANULADO</span>{% elif t.estado == 'usado' %}<span class="sello" style="color:var(--info)">USADO</span>{% endif %}
+  <div class="main">
+    <div class="poster {{ evento.categoria|cat_clase }}" {% if evento.imagen_id %}style="background:linear-gradient(90deg,rgba(15,8,32,.92) 30%,rgba(15,8,32,.35)),url('/media/{{ evento.imagen_id }}/') center 30%/cover"{% endif %}>
+      <i class="ti {{ evento.categoria|cat_icono }} ti-big"></i>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;opacity:.95">{% include "partials/brand_mark.html" %} TICKETDRAMS · {{ evento.categoria|upper }}</div>
+      <div style="font-size:20px;font-weight:800;margin-top:8px;line-height:1.2">{{ evento.nombre }}</div>
+    </div>
+    <div class="info">
+      <div><small>Fecha</small><b>{{ evento.fecha|date:"d/m/Y" }}</b></div>
+      <div><small>Hora</small><b>{{ evento.fecha|date:"H:i" }}</b></div>
+      <div><small>Localidad</small><b>{{ t.localidad_nombre }}</b></div>
+      <div style="grid-column:span 2"><small>Asiento</small><b class="seat-big">{{ t.asiento_txt|default:"Ingreso general" }}</b></div>
+      <div><small>Precio</small><b>{{ t.precio_c|dinero }}</b></div>
+      <div style="grid-column:span 2"><small>Lugar</small><b>{{ evento.recinto }}, {{ evento.ciudad }}</b></div>
+      <div><small>Compra</small><b class="mono">{{ venta.codigo }}</b></div>
+      <div style="grid-column:span 3"><small>Titular</small><b>{% if titular %}{{ titular.nombres }} {{ titular.apellidos }}{% else %}{{ cliente.nombres }} {{ cliente.apellidos }}{% endif %}</b></div>
+    </div>
+  </div>
+  <div class="stub">{{ t.codigo|qr:4 }}<span class="code">{{ t.codigo }}</span><span class="small muted">Presenta este QR en la puerta</span>
+    {% if wallet and t.estado == 'valido' %}<button type="button" class="btn btn-sm btn-primary no-print wallet-btn" data-wallet
+      data-evento="{{ evento.nombre }}" data-fecha="{{ evento.fecha|larga|capfirst }}" data-hora="{{ evento.fecha|date:'H:i' }}"
+      data-lugar="{{ evento.recinto }}, {{ evento.ciudad }}" data-localidad="{{ t.localidad_nombre }}" data-asiento="{{ t.asiento_txt|default:'Ingreso general' }}"
+      data-titular="{% if titular %}{{ titular.nombres }} {{ titular.apellidos }}{% endif %}" data-codigo="{{ t.codigo }}" data-categoria="{{ evento.categoria }}"
+      data-poster="{% if evento.imagen_id %}/media/{{ evento.imagen_id }}/{% endif %}"><i class="ti ti-wallet"></i>Guardar en el celular</button>{% endif %}</div>
+</div>

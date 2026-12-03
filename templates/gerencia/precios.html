@@ -1,0 +1,122 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block title %}Estrategia de precios{% endblock %}
+{% block crumbs %}<i class="ti ti-scale"></i> Gerencia <span>/</span> Estrategia de precios{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Estrategia de precios (DSS)</h1>
+  <p><b>Decisión:</b> ¿qué precio conviene aplicar a una localidad para lo que queda de la venta? Se comparan 6 estrategias con el ritmo real de ventas del ERP, el cupo disponible y el precio mínimo del organizador.</p></div></div>
+<div class="grid g-side" style="grid-template-columns:340px minmax(0,1fr)">
+  <form method="get" class="card" style="align-self:start;position:sticky;top:84px" id="fdss">
+    <div class="card-head"><div><h2>Datos y supuestos</h2><p>Cambia un supuesto y observa el efecto</p></div></div>
+    <div class="card-body stack" style="gap:16px">
+      <div class="field"><label>Evento</label><select name="evento" onchange="this.form.localidad.value='';this.form.submit()">
+        {% for e in eventos %}<option value="{{ e|id }}" {% if e|id == evento_id %}selected{% endif %}>{{ e.fecha|date:"d/m" }} · {{ e.nombre|truncatechars:38 }}</option>{% endfor %}</select></div>
+      {% if a %}<div class="field"><label>Localidad</label><select name="localidad" onchange="this.form.submit()">
+        {% for l in a.evento.localidades %}<option value="{{ l.codigo }}" {% if l.codigo == a.loc.codigo %}selected{% endif %}>{{ l.nombre }} · {{ l.precio_c|dinero }} · {{ l.disponibles }} libres</option>{% endfor %}</select></div>{% endif %}
+      <div class="field"><label>Supuesto 1 · elasticidad de la demanda</label>
+        <div class="range-row"><input type="range" name="elasticidad" min="0.4" max="2.4" step="0.2" value="{{ a.elasticidad|default:1.4|unlocalize }}" id="el"><span class="range-val" id="vel"></span></div>
+        <div class="help">Cuánto reacciona el público al precio. 1.4 = si el precio sube 10%, la demanda baja cerca de 13%.</div></div>
+      <div class="field"><label>Supuesto 2 · ajuste de la demanda esperada</label>
+        <div class="range-row"><input type="range" name="ajuste" min="-40" max="40" step="5" value="{{ a.ajuste|default:0|unlocalize }}" id="aj"><span class="range-val" id="vaj"></span></div>
+        <div class="help">Por ejemplo, +20% si se lanza una campaña en redes o si el artista es tendencia.</div></div>
+      <div class="field"><label>Supuesto 3 · ocupación mínima exigida</label>
+        <div class="range-row"><input type="range" name="ocupacion" min="40" max="95" step="5" value="{{ a.ocup_min|default:70|unlocalize }}" id="oc"><span class="range-val" id="voc"></span></div>
+        <div class="help">Lo que el organizador necesita para que el evento luzca lleno. Meta de la empresa: {{ reglas.meta_ocupacion_pct }}%.</div></div>
+      <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-player-play"></i>Analizar estrategias</button>
+    </div>
+  </form>
+
+  <div class="stack">
+  {% if not a %}
+    <div class="card"><div class="empty" style="padding:70px 30px"><i class="ti ti-calendar-off"></i><h3>No hay eventos en venta</h3><p>Publica un evento para simular estrategias de precio.</p></div></div>
+  {% else %}
+    <div class="grid g-4" style="gap:12px">
+      <div class="card kpi" style="padding:14px 16px"><span class="kpi-label">Precio actual</span><span class="kpi-value" style="font-size:19px">{{ a.loc.precio_c|dinero }}</span><span class="kpi-foot">Mínimo {{ a.loc.precio_min_c|dinero }}</span></div>
+      <div class="card kpi" style="padding:14px 16px"><span class="kpi-label">Cupo disponible</span><span class="kpi-value" style="font-size:19px">{{ a.loc.disponibles|num }}</span><span class="kpi-foot">{{ a.loc.vendidas|num }} de {{ a.loc.aforo|num }} vendidas ({{ a.loc.ocupacion|pct:0 }})</span></div>
+      <div class="card kpi" style="padding:14px 16px"><span class="kpi-label">Ritmo de venta</span><span class="kpi-value" style="font-size:19px">{{ a.ritmo|num:1 }}/día</span><span class="kpi-foot">{{ a.recientes }} entradas en {{ a.dias_ritmo }} días</span></div>
+      <div class="card kpi" style="padding:14px 16px"><span class="kpi-label">Tiempo restante</span><span class="kpi-value" style="font-size:19px">{{ a.dias|num:1 }} días</span><span class="kpi-foot">Demanda esperada: {{ a.demanda|num }} entradas</span></div>
+    </div>
+
+    {% if a.recomendada %}{% with r=a.recomendada %}
+    <div class="card card-pad" style="border:2px solid var(--blue);background:linear-gradient(180deg,#F8F4FF,#fff)">
+      <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+        <div class="kpi-icon tone-blue" style="width:46px;height:46px;font-size:24px;border-radius:12px"><i class="ti ti-award"></i></div>
+        <div style="flex:1;min-width:260px">
+          <div class="small" style="color:var(--blue-600);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Recomendación para {{ a.loc.nombre }}</div>
+          <h2 style="font-size:21px;margin:4px 0 8px">{{ r.nombre }} · {{ r.precio_c|dinero }}{% if r.clave == 'etapas' %} y luego más{% endif %}</h2>
+          <p class="text-2">{{ a.explicacion }}</p>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:16px">
+        <form method="post" action="{% url 'aplicar_precio' %}" data-confirm="¿Aplicar {{ r.precio_c|dinero }} a {{ a.loc.nombre }}? El cambio se verá al instante en la tienda y en taquilla.">{% csrf_token %}
+          {% include "gerencia/_dss_hidden.html" %}<button class="btn btn-primary" type="submit"><i class="ti ti-bolt"></i>Aplicar precio recomendado</button></form>
+        <form method="post" action="{% url 'guardar_decision' %}">{% csrf_token %}{% include "gerencia/_dss_hidden.html" %}
+          <button class="btn" type="submit"><i class="ti ti-device-floppy"></i>Solo guardar el análisis</button></form>
+      </div>
+    </div>{% endwith %}
+    {% else %}
+    <div class="callout danger"><i class="ti ti-alert-triangle"></i><div><b>Ninguna estrategia cumple las restricciones</b> con estos supuestos: con el ritmo actual no se alcanza la ocupación mínima sin bajar del precio mínimo. Prueba a bajar la ocupación exigida o a subir la demanda esperada con una campaña.</div></div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-head"><div><h2>Estrategias comparadas</h2><p>Ingreso adicional esperado y ocupación final de la localidad</p></div>
+        <div class="legend"><span><i style="background:#7C3AED"></i>Factible</span><span><i style="background:#CFCAE0"></i>No factible</span><span><i style="background:#EC4899"></i>Ocupación final</span></div></div>
+      <div class="card-body"><div class="chart-box"><canvas id="chartDss"></canvas></div></div>
+      <div class="table-wrap"><table class="table table-compact">
+        <thead><tr><th>Estrategia</th><th class="num">Precio</th><th>Venta esperada</th><th class="num">Ingreso adicional</th><th class="num">Ocupación final</th><th>Resultado</th></tr></thead>
+        <tbody>{% for x in a.alternativas %}<tr {% if x.recomendada %}class="is-next"{% endif %}>
+          <td class="strong">{{ x.nombre }}{% if x.recomendada %} <span class="badge badge-info">Recomendada</span>{% endif %}</td>
+          <td class="num">{{ x.precio_c|dinero }}</td><td class="small text-2">{{ x.detalle }}</td>
+          <td class="num strong">{{ x.ingreso_c|dinero }}</td>
+          <td class="num" style="color:{% if x.ocupacion < a.ocup_min %}var(--danger){% else %}var(--success){% endif %}">{{ x.ocupacion|pct:0 }}</td>
+          <td>{% if x.factible %}<span class="badge badge-success">Factible</span>{% else %}<span class="badge badge-danger">No factible</span><div class="small muted" style="margin-top:3px;white-space:nowrap">{{ x.motivos.0 }}</div>{% endif %}</td>
+        </tr>{% endfor %}</tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>Análisis de sensibilidad</h2><p>¿Cambia la recomendación si varía un supuesto? Resaltado: el escenario actual.</p></div></div>
+      <div class="card-body grid g-3" style="gap:16px">
+        {% for titulo, filas in a.sensibilidades %}<div><h3 style="font-size:15px;margin-bottom:8px">{{ titulo }}</h3>
+          <table class="table table-compact" style="border:1px solid var(--border);border-radius:10px;overflow:hidden"><thead><tr><th>Escenario</th><th>Recomendación</th></tr></thead><tbody>
+          {% for f in filas %}<tr {% if f.actual %}class="is-next"{% endif %}><td class="strong">{{ f.supuesto }}</td><td class="small">{% if f.rec %}{{ f.rec.nombre }}<div class="muted">{{ f.rec.precio_c|dinero }} · {{ f.rec.ingreso_c|dinero }}</div>{% else %}<span style="color:var(--danger)">Ninguna factible</span>{% endif %}</td></tr>{% endfor %}
+          </tbody></table></div>{% endfor %}
+      </div>
+      {% if a.cambios %}<div class="card-body" style="padding-top:0"><div class="callout warning"><i class="ti ti-arrows-exchange"></i><div><b>La recomendación cambia según los supuestos</b> → {{ a.cambios|slice:":5"|join:"; " }}. Por eso conviene repetir el análisis cada semana con el ritmo de ventas actualizado.</div></div></div>{% endif %}
+    </div>
+  {% endif %}
+    {% if historial %}
+    <div class="card"><div class="card-head"><div><h2>Análisis guardados</h2><p>Colección decisiones en MongoDB</p></div></div>
+      <div class="table-wrap"><table class="table table-compact"><thead><tr><th>Fecha</th><th>Evento</th><th>Localidad</th><th>Supuestos</th><th>Recomendación</th><th>Aplicada</th></tr></thead><tbody>
+      {% for h in historial %}<tr><td class="text-2">{{ h.fecha|date:"d/m/Y H:i" }}</td><td>{{ h.evento_nombre|truncatechars:26 }}</td><td>{{ h.localidad_nombre }}</td>
+        <td class="small text-2">e={{ h.supuestos.elasticidad|unlocalize }} · demanda {{ h.supuestos.ajuste_demanda|floatformat:0 }}% · ocup. {{ h.supuestos.ocupacion_min|floatformat:0 }}%</td>
+        <td class="small"><b>{{ h.recomendada.nombre }}</b> · {{ h.recomendada.precio_c|dinero }}</td><td>{% if h.aplicada %}<span class="badge badge-success">Sí</span>{% else %}<span class="badge badge-neutral">No</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div></div>
+    {% endif %}
+  </div>
+</div>
+{% if a %}{{ a.grafico|json_script:"dataDss" }}{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  function sync(id, out, fmt) { var i = document.getElementById(id), o = document.getElementById(out);
+    var f = function () { o.textContent = fmt(parseFloat(i.value)); }; i.addEventListener("input", f); i.addEventListener("change", function () { i.form.submit(); }); f(); }
+  sync("el", "vel", function (v) { return v.toFixed(1); });
+  sync("aj", "vaj", function (v) { return (v > 0 ? "+" : "") + v + "%"; });
+  sync("oc", "voc", function (v) { return v + "%"; });
+  var el = document.getElementById("dataDss"); if (!el) return;
+  var g = JSON.parse(el.textContent);
+  new Chart(document.getElementById("chartDss"), {
+    data: { labels: g.labels, datasets: [
+      { type: "bar", label: "Ingreso adicional", data: g.ingreso, yAxisID: "y", borderRadius: 6, maxBarThickness: 46, backgroundColor: g.factible.map(function (f) { return f ? "#7C3AED" : "#CFCAE0"; }), order: 2 },
+      { type: "line", label: "Ocupación final", data: g.ocupacion, yAxisID: "y2", borderColor: "#EC4899", backgroundColor: "#EC4899", tension: .3, pointRadius: 4, pointBackgroundColor: "#fff", pointBorderWidth: 2, order: 1 },
+      { type: "line", label: "Ocupación mínima", data: g.labels.map(function () { return g.minimo; }), yAxisID: "y2", borderColor: "#F59E0B", borderDash: [6, 5], pointRadius: 0, borderWidth: 2, order: 0 }
+    ] },
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return usd(v); } } },
+        y2: { position: "right", min: 0, max: 100, grid: { display: false }, ticks: { callback: function (v) { return v + "%"; } } },
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, callback: function (v, i) { var t = g.labels[i]; return t.length > 18 ? t.split(" (")[0] : t; } } } },
+      plugins: { tooltip: { callbacks: { label: function (c) { return " " + c.dataset.label + ": " + (c.dataset.yAxisID === "y2" ? c.parsed.y.toFixed(0) + "%" : usd(c.parsed.y)); } } } } }
+  });
+})();
+</script>
+{% endblock %}

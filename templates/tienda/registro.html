@@ -1,0 +1,24 @@
+{% extends "tienda/base.html" %}
+{% block title %}Crear cuenta{% endblock %}
+{% block content %}
+<div class="auth-box" style="max-width:620px"><div class="card">
+  <h1 style="font-size:26px;font-weight:850">Crea tu cuenta</h1>
+  <p class="text-2" style="margin:6px 0 20px">Tus entradas quedarán a tu nombre y podrás verlas cuando quieras.</p>
+  {% if errores.general %}<div class="form-error"><i class="ti ti-alert-circle" style="font-size:18px"></i><span>{{ errores.general }}</span></div>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <div class="form-grid">
+      <div class="field {% if errores.cedula %}has-error{% endif %}"><label>Cédula</label><input type="text" name="cedula" maxlength="10" inputmode="numeric" value="{{ v.cedula }}" placeholder="1712345675">{% if errores.cedula %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.cedula }}</div>{% endif %}</div>
+      <div class="field {% if errores.email %}has-error{% endif %}"><label>Correo electrónico</label><input type="email" name="email" value="{{ v.email }}" placeholder="nombre@correo.com">{% if errores.email %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.email }}</div>{% endif %}</div>
+      <div class="field {% if errores.nombres %}has-error{% endif %}"><label>Nombres</label><input type="text" name="nombres" value="{{ v.nombres }}">{% if errores.nombres %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.nombres }}</div>{% endif %}</div>
+      <div class="field {% if errores.apellidos %}has-error{% endif %}"><label>Apellidos</label><input type="text" name="apellidos" value="{{ v.apellidos }}">{% if errores.apellidos %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.apellidos }}</div>{% endif %}</div>
+      <div class="field full"><label>Celular <span class="muted" style="font-weight:400">(opcional)</span></label><input type="text" name="telefono" value="{{ v.telefono }}" placeholder="0991234567"></div>
+      <div class="field {% if errores.password %}has-error{% endif %}"><label>Contraseña</label><input type="password" name="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password">{% if errores.password %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.password }}</div>{% endif %}</div>
+      <div class="field {% if errores.confirmacion %}has-error{% endif %}"><label>Repite la contraseña</label><input type="password" name="confirmacion" autocomplete="new-password">{% if errores.confirmacion %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.confirmacion }}</div>{% endif %}</div>
+    </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--text-2);margin-top:16px"><input type="checkbox" name="acepto" {% if v.acepto %}checked{% endif %} style="margin-top:3px;accent-color:var(--blue);width:18px;height:18px"><span>Acepto los <a href="{% url 'tienda:terminos' %}" target="_blank">términos y condiciones</a> y el tratamiento de mis datos personales para gestionar mis compras.</span></label>
+    {% if errores.acepto %}<div class="err small" style="color:var(--danger);margin-top:6px">{{ errores.acepto }}</div>{% endif %}
+    <button class="btn btn-pink btn-lg btn-block mt" type="submit">Crear mi cuenta</button>
+  </form>
+  <p class="text-2" style="text-align:center;margin-top:18px">¿Ya tienes cuenta? <a class="strong" href="{% url 'tienda:ingresar' %}?next={{ next|urlencode }}">Inicia sesión</a></p>
+</div></div>
+{% endblock %}

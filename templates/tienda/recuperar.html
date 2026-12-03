@@ -1,0 +1,22 @@
+{% extends "tienda/base.html" %}
+{% block title %}Recuperar contraseña{% endblock %}
+{% block content %}
+<div class="auth-box"><div class="card">
+  {% if enviado %}
+  <div class="kpi-icon tone-green" style="width:56px;height:56px;font-size:28px;border-radius:50%"><i class="ti ti-mail-check"></i></div>
+  <h1 style="font-size:24px;font-weight:850;margin-top:14px">Revisa tu correo</h1>
+  <p class="text-2" style="margin:8px 0 20px">Si <b>{{ email }}</b> tiene una cuenta en TicketDrams, te enviamos un enlace para crear una nueva contraseña. El enlace vence en 1 hora. Revisa también la carpeta de spam.</p>
+  {% if not correo_real %}<div class="callout warning" style="margin-bottom:16px;text-align:left"><i class="ti ti-flask"></i><div><b>Modo demostración:</b> este sistema todavía no tiene una cuenta de Gmail conectada, así que el correo no sale a internet. El administrador puede abrirlo en <b>Auditoría → Correos enviados</b>.</div></div>{% endif %}
+  <a class="btn btn-block" href="{% url 'tienda:ingresar' %}"><i class="ti ti-arrow-left"></i>Volver a iniciar sesión</a>
+  {% else %}
+  <div class="kpi-icon" style="width:56px;height:56px;font-size:28px;border-radius:50%;background:var(--blue-50);color:var(--blue-600)"><i class="ti ti-key"></i></div>
+  <h1 style="font-size:24px;font-weight:850;margin-top:14px">¿Olvidaste tu contraseña?</h1>
+  <p class="text-2" style="margin:6px 0 20px">Escribe el correo de tu cuenta y te enviaremos un enlace para restablecerla.</p>
+  <form method="post" class="stack" style="gap:14px">{% csrf_token %}
+    <div class="field"><label for="e">Correo electrónico</label><div class="input-icon"><i class="ti ti-mail"></i><input id="e" type="email" name="email" required autofocus placeholder="nombre@correo.com"></div></div>
+    <button class="btn btn-pink btn-lg btn-block" type="submit">Enviar enlace <i class="ti ti-send"></i></button>
+  </form>
+  <p class="text-2" style="text-align:center;margin-top:18px"><a href="{% url 'tienda:ingresar' %}"><i class="ti ti-arrow-left"></i> Volver a iniciar sesión</a></p>
+  {% endif %}
+</div></div>
+{% endblock %}

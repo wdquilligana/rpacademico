@@ -1,0 +1,103 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block title %}Vender entradas{% endblock %}
+{% block crumbs %}<i class="ti ti-ticket"></i> Operación <span>/</span> Vender entradas{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Vender entradas · taquilla</h1><p>Venta en punto físico. Usa las mismas reglas que la tienda online: aforo, máximo {{ reglas.max_entradas_cliente }} entradas por persona en cada evento.</p></div></div>
+{% if not evento %}
+<div class="card"><div class="empty"><i class="ti ti-calendar-off"></i><h3>No hay eventos con venta abierta</h3><p>Publica un evento para empezar a vender.</p><a class="btn btn-primary mt" href="{% url 'eventos:lista' %}">Ir a eventos</a></div></div>
+{% else %}
+<form method="post" id="pos" novalidate>{% csrf_token %}
+<input type="hidden" name="evento" value="{{ evento|id }}">
+<div class="grid g-side">
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><div><h2>1 · Evento y localidades</h2><p>Elige el evento y la cantidad por localidad</p></div>
+        <select onchange="location='?evento='+this.value" style="max-width:340px">{% for e in eventos %}<option value="{{ e|id }}" {% if e|id == evento|id %}selected{% endif %}>{{ e.fecha|date:"d/m" }} · {{ e.nombre }}</option>{% endfor %}</select></div>
+      <div class="poster {{ evento.categoria|cat_clase }}" style="border-radius:0;padding:14px 22px;display:flex;justify-content:space-between;align-items:center">
+        <div><b style="font-size:17.5px">{{ evento.nombre }}</b><div class="small" style="opacity:.92">{{ evento.recinto }} · {{ evento.fecha|larga|capfirst }} · {{ evento.fecha|date:"H:i" }}</div></div>
+        <span class="date-chip"><b>{{ evento.fecha|date:"d" }}</b><span>{{ evento.fecha|date:"M" }}</span></span></div>
+      {% for l in evento.localidades %}
+      <div class="loc-row {% if not l.disponibles %}agotada{% endif %}">
+        <div><div class="n">{{ l.nombre }}</div><div class="s">{% if l.disponibles %}{{ l.disponibles }} disponibles de {{ l.aforo }}{% else %}Agotado{% endif %}</div></div>
+        <div class="p">{{ l.precio_c|dinero }}</div>
+        <div class="qty"><button type="button" data-d="-1">−</button><input type="number" name="cant_{{ l.codigo }}" min="0" max="{{ l.disponibles }}" value="0" data-precio="{{ l.precio_c|unlocalize }}" {% if not l.disponibles %}disabled{% endif %}><button type="button" data-d="1">+</button></div>
+      </div>{% endfor %}
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>2 · Cliente</h2><p>Si la cédula ya está registrada, se usan sus datos</p></div></div>
+      <div class="card-body form-grid">
+        <div class="field"><label>Cédula</label><input type="text" name="cedula" id="cedula" maxlength="10" inputmode="numeric" placeholder="1712345675" value="{{ v.cedula }}" list="cedulas" required></div>
+        <div class="field"><label>Correo electrónico</label><input type="email" name="email" placeholder="cliente@correo.com" value="{{ v.email }}"></div>
+        <div class="field"><label>Nombres</label><input type="text" name="nombres" value="{{ v.nombres }}"></div>
+        <div class="field"><label>Apellidos</label><input type="text" name="apellidos" value="{{ v.apellidos }}"></div>
+        <div class="field full"><label>Teléfono <span class="muted" style="font-weight:400">(opcional)</span></label><input type="text" name="telefono" value="{{ v.telefono }}"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>3 · Pago</h2><p>La venta solo se confirma si el pago se aprueba</p></div></div>
+      <div class="card-body">
+        <div class="pay-methods">
+          <label><input type="radio" name="metodo" value="efectivo" {% if v.metodo != 'tarjeta' and v.metodo != 'transferencia' %}checked{% endif %}><i class="ti ti-cash"></i>Efectivo</label>
+          <label><input type="radio" name="metodo" value="tarjeta" {% if v.metodo == 'tarjeta' %}checked{% endif %}><i class="ti ti-credit-card"></i>Tarjeta</label>
+          <label><input type="radio" name="metodo" value="transferencia" {% if v.metodo == 'transferencia' %}checked{% endif %}><i class="ti ti-building-bank"></i>Transferencia</label>
+        </div>
+        <div class="form-grid mt" data-m="efectivo"><div class="field"><label>Efectivo recibido ($)</label><input type="number" step="0.01" name="recibido" id="recibido" value="{{ v.recibido }}"></div>
+          <div class="field"><label>Cambio</label><input type="text" id="cambio" readonly placeholder="$0.00"></div></div>
+        <div class="form-grid mt" data-m="tarjeta" style="display:none">
+          <div class="field full"><label>Número de tarjeta</label><input type="text" name="tarjeta_numero" inputmode="numeric" placeholder="4111 1111 1111 1111" value="{{ v.tarjeta_numero }}"></div>
+          <div class="field"><label>Vencimiento (MM/AA)</label><input type="text" name="tarjeta_vence" placeholder="09/29" value="{{ v.tarjeta_vence }}"></div>
+          <div class="field"><label>CVV</label><input type="password" name="tarjeta_cvv" placeholder="123" maxlength="4"></div></div>
+        <div class="form-grid mt" data-m="transferencia" style="display:none">
+          <div class="field full"><label>N.º de comprobante</label><input type="text" name="referencia" placeholder="00123456" value="{{ v.referencia }}"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card card-pad" style="position:sticky;top:84px">
+      <h3 style="margin-bottom:14px">Resumen</h3>
+      <div id="lineas" class="small text-2" style="display:grid;gap:6px;margin-bottom:12px"><span class="muted">Sin entradas seleccionadas</span></div>
+      <div class="total-box">
+        <div><span class="text-2">Subtotal</span><b id="sub">$0.00</b></div>
+        <div><span class="text-2">Cargo por servicio ({{ reglas.cargo_servicio_pct }}%)</span><b id="cargo">$0.00</b></div>
+        <div class="tot"><span>Total</span><span id="tot">$0.00</span></div>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block mt" type="submit"><i class="ti ti-check"></i>Cobrar y emitir tickets</button>
+      <div class="callout mt" style="font-size:14px"><i class="ti ti-flask"></i><div>Tarjetas de prueba: <span class="mono">4111 1111 1111 1111</span> se aprueba · <span class="mono">4000 0000 0000 0002</span> se rechaza por fondos insuficientes.</div></div>
+    </div>
+  </div>
+</div>
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var f = document.getElementById("pos"); if (!f) return;
+  var cargoPct = {{ reglas.cargo_servicio_pct|unlocalize }};
+  function m(c) { return "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function total() {
+    var sub = 0, lin = [];
+    f.querySelectorAll(".loc-row").forEach(function (r) {
+      var i = r.querySelector("input"); var n = parseInt(i.value || 0);
+      if (n > 0) { sub += n * parseInt(i.dataset.precio); lin.push("<div style='display:flex;justify-content:space-between'><span>" + n + " × " + r.querySelector(".n").textContent + "</span><span>" + m(n * i.dataset.precio) + "</span></div>"); }
+    });
+    var cargo = Math.round(sub * cargoPct / 100), t = sub + cargo;
+    document.getElementById("lineas").innerHTML = lin.join("") || "<span class='muted'>Sin entradas seleccionadas</span>";
+    document.getElementById("sub").textContent = m(sub); document.getElementById("cargo").textContent = m(cargo); document.getElementById("tot").textContent = m(t);
+    var r = parseFloat(document.getElementById("recibido").value || 0) * 100;
+    document.getElementById("cambio").value = r >= t && t > 0 ? m(r - t) : "";
+  }
+  f.querySelectorAll(".qty").forEach(function (q) {
+    var i = q.querySelector("input");
+    q.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () {
+      if (i.disabled) return; var v = Math.max(0, Math.min(parseInt(i.max || 99), parseInt(i.value || 0) + parseInt(b.dataset.d))); i.value = v; total(); }); });
+    i.addEventListener("input", total);
+  });
+  document.getElementById("recibido").addEventListener("input", total);
+  function metodo() { var v = f.querySelector("input[name=metodo]:checked").value;
+    f.querySelectorAll("[data-m]").forEach(function (d) { d.style.display = d.dataset.m === v ? "grid" : "none"; }); }
+  f.querySelectorAll("input[name=metodo]").forEach(function (r) { r.addEventListener("change", metodo); });
+  metodo(); total();
+})();
+</script>
+{% endblock %}

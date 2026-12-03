@@ -1,0 +1,18 @@
+{% load erp %}{% if txs %}
+<div class="table-wrap"><table class="table table-compact">
+  <thead><tr><th>Código</th><th>Fecha</th><th>Transacción</th>{% if not corto %}<th>Referencia</th>{% endif %}<th class="num">Monto</th><th>Estado</th></tr></thead>
+  <tbody>{% for t in txs %}
+    <tr {% if t.estado == 'rechazada' %}class="is-late"{% endif %}>
+      <td class="mono strong">{{ t.codigo }}</td>
+      <td class="text-2" style="white-space:nowrap">{{ t.fecha|date:"d/m/Y H:i" }}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <span class="kpi-icon {% if t.tipo == 'VENTA' %}tone-green{% elif t.tipo == 'REEMBOLSO' %}tone-amber{% elif t.tipo == 'CHECKIN' %}tone-blue{% else %}tone-navy{% endif %}" style="width:28px;height:28px;font-size:16.5px;border-radius:8px"><i class="ti {% if t.tipo == 'VENTA' %}ti-ticket{% elif t.tipo == 'REEMBOLSO' %}ti-receipt-refund{% elif t.tipo == 'CHECKIN' %}ti-scan{% else %}ti-tag{% endif %}"></i></span>
+        <div><div class="strong" style="font-size:14.5px">{{ t.tipo_nombre }} <span class="muted" style="font-weight:500">· {{ t.modulo_origen|modulo }}</span></div>
+          <div class="small text-2" style="max-width:420px;min-width:220px">{{ t.descripcion|truncatechars:90 }}</div>
+          {% if t.error %}<div class="small" style="color:var(--danger)">{{ t.error }}</div>{% endif %}</div></div></td>
+      {% if not corto %}<td class="small">{% if t.venta_codigo %}<a class="pill blue" href="{% url 'ventas:detalle' t.venta_codigo %}">{{ t.venta_codigo }}</a>{% endif %} {% if t.evento %}<span class="pill">{{ t.evento.codigo }}</span>{% endif %}</td>{% endif %}
+      <td class="num strong" style="{% if t.estado == 'rechazada' %}color:var(--muted);text-decoration:line-through{% elif t.monto_c < 0 %}color:var(--warning){% elif t.tipo == 'VENTA' %}color:var(--success){% endif %}">{% if t.tipo == 'CHECKIN' %}—{% elif t.tipo == 'AJUSTE_PRECIO' %}{{ t.monto_c|dinero }}{% else %}{% if t.monto_c > 0 %}+{% endif %}{{ t.monto_c|dinero }}{% endif %}</td>
+      <td>{% estado t.estado %}</td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="empty"><i class="ti ti-list-details"></i><h3>Sin transacciones</h3></div>{% endif %}

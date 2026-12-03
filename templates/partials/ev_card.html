@@ -1,0 +1,17 @@
+{% load erp l10n %}<a class="card ev-card" href="{{ url }}">
+  <div class="poster {{ e.categoria|cat_clase }}" {% if e.imagen_id %}style="background:#160F2E url('/media/{{ e.imagen_id }}/') center 30%/cover"{% endif %}>
+    <i class="ti {{ e.categoria|cat_icono }} ti-big"></i>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <span class="date-chip"><b>{{ e.fecha|date:"d" }}</b><span>{{ e.fecha|date:"M" }}</span></span>
+      {% if estado_badge %}{% estado e.estado_visible %}{% endif %}
+    </div>
+    <span style="font-size:13px;font-weight:600;opacity:.92"><i class="ti {{ e.categoria|cat_icono }}"></i> {{ e.categoria }}</span>
+  </div>
+  <div class="body">
+    <div class="t">{{ e.nombre }}</div>
+    <div class="meta"><span><i class="ti ti-map-pin"></i>{{ e.recinto }}, {{ e.ciudad }}</span><span><i class="ti ti-clock"></i>{{ e.fecha|date:"D d/m/Y · H:i" }}</span></div>
+    {% if e.localidades %}<div><div class="cap-bar"><span style="width:{{ e.ocupacion|unlocalize }}%"></span></div>
+      <div class="small muted" style="margin-top:4px">{{ e.vendidas_total|num }} de {{ e.aforo_total|num }} vendidas · {{ e.ocupacion|pct:0 }}</div></div>{% endif %}
+    <div class="foot"><span class="small muted">Desde</span><span class="strong" style="font-size:17.5px">{% if e.desde_c %}{{ e.desde_c|dinero }}{% else %}—{% endif %}</span></div>
+  </div>
+</a>

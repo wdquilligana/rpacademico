@@ -1,0 +1,34 @@
+{% extends "tienda/base.html" %}{% load erp %}
+{% block title %}Mis entradas{% endblock %}
+{% block content %}
+<div class="sh-wrap" style="padding-top:32px;max-width:1000px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div><h1 style="font-size:30px;font-weight:850">Mis entradas</h1><p class="text-2">{{ cliente.nombres }} {{ cliente.apellidos }} · {{ cliente.email }}</p></div>
+    <a class="btn" href="{% url 'tienda:ayuda' %}"><i class="ti ti-headset"></i>Ayuda y soporte</a></div>
+  <div class="sec-title" style="margin-top:26px"><h2>Próximos eventos</h2></div>
+  {% if proximas %}<div class="card">{% for v in proximas %}
+    <div class="compra-row">
+      <div class="img {% if not v.evento.imagen_id %}poster {{ v.evento.categoria|cat_clase }}{% endif %}" {% if v.evento.imagen_id %}style="background-image:url('/media/{{ v.evento.imagen_id }}/')"{% endif %}></div>
+      <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:17.5px">{{ v.evento.nombre }}</b>{% estado v.estado %}{% if v.evento.estado == 'cancelado' %}<span class="badge badge-danger">Evento cancelado</span>{% endif %}</div>
+        <div class="small text-2" style="margin-top:4px"><i class="ti ti-calendar"></i> {{ v.evento.fecha|larga|capfirst }} · {{ v.evento.fecha|date:"H:i" }} · <i class="ti ti-map-pin"></i> {{ v.evento.recinto }}</div>
+        <div class="small muted" style="margin-top:4px">Compra <span class="mono">{{ v.codigo }}</span> · {{ v.cantidad }} entrada{{ v.cantidad|pluralize }} · {{ v.total_c|dinero }} · {{ v.fecha|date:"d/m/Y H:i" }}</div>
+        {% if v.estado == 'pendiente' %}<div class="callout warning" style="margin-top:8px;padding:10px 12px"><i class="ti ti-hourglass"></i><div><b>Verificando tu transferencia</b> (comprobante {{ v.pago.referencia }}). Tus entradas están reservadas hasta el {{ v.vence|date:"d/m H:i" }}; te enviaremos los tickets por correo apenas se confirme el depósito.</div></div>
+        {% elif v.estado == 'rechazada' %}<div class="callout danger" style="margin-top:8px;padding:10px 12px"><i class="ti ti-alert-triangle"></i><div><b>Transferencia no verificada:</b> {{ v.verificacion.motivo }}. Las entradas volvieron a la venta.</div></div>
+        {% elif v.solicitud %}<div class="small" style="margin-top:6px"><i class="ti ti-headset"></i> Devolución solicitada ({{ v.solicitud.codigo }}): {% estado v.solicitud.estado %}</div>
+        {% elif v.puede_devolver %}<details style="margin-top:6px" class="small"><summary style="cursor:pointer;color:var(--blue-600);font-weight:600">Solicitar devolución (disponible hasta el {{ v.limite_devolucion|date:"d/m H:i" }})</summary>
+          <form method="post" action="{% url 'tienda:devolucion' v.codigo %}" style="display:flex;gap:8px;margin-top:8px" data-confirm="¿Solicitar la devolución de {{ v.total_c|dinero }}? Tus tickets se anularán si se aprueba.">{% csrf_token %}
+            <input type="text" name="motivo" placeholder="Cuéntanos el motivo (opcional)"><button class="btn btn-sm" type="submit">Enviar</button></form></details>
+        {% elif v.estado == 'pagada' %}<div class="small muted" style="margin-top:6px"><i class="ti ti-receipt-off"></i> No reembolsable: el plazo de {{ reglas.devolucion_horas_compra }} h terminó el {{ v.limite_devolucion|date:"d/m H:i" }}.</div>{% endif %}
+      </div>
+      {% if v.estado == 'pagada' or v.estado == 'reembolsada' %}<a class="btn {% if v.estado == 'pagada' %}btn-primary{% endif %}" href="{% url 'tienda:compra' v.token %}"><i class="ti ti-qrcode"></i>Ver tickets</a>{% elif v.estado == 'pendiente' %}<a class="btn" href="{% url 'tienda:compra' v.token %}"><i class="ti ti-hourglass"></i>Ver reserva</a>{% else %}<a class="btn" href="{% url 'tienda:evento' v.evento.codigo %}">Volver a comprar</a>{% endif %}
+    </div>{% endfor %}</div>
+  {% else %}<div class="card"><div class="empty"><i class="ti ti-ticket-off"></i><h3>Aún no tienes entradas</h3><p>Explora la cartelera y vive tu próximo evento.</p><a class="btn btn-pink mt" href="{% url 'tienda:inicio' %}">Ver cartelera</a></div></div>{% endif %}
+  {% if pasadas %}
+  <div class="sec-title"><h2>Eventos pasados</h2></div>
+  <div class="card">{% for v in pasadas %}<div class="compra-row" style="opacity:.8">
+    <div class="img {% if not v.evento.imagen_id %}poster {{ v.evento.categoria|cat_clase }}{% endif %}" {% if v.evento.imagen_id %}style="background-image:url('/media/{{ v.evento.imagen_id }}/')"{% endif %}></div>
+    <div><b>{{ v.evento.nombre }}</b><div class="small muted">{{ v.evento.fecha|date:"d/m/Y" }} · {{ v.cantidad }} entrada{{ v.cantidad|pluralize }} · {{ v.codigo }}</div></div>
+    <a class="btn btn-sm" href="{% url 'tienda:compra' v.token %}">Ver</a></div>{% endfor %}</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="806" viewBox="0 0 2600 806" font-family="Inter, Segoe UI, Arial, sans-serif">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3F3A5A"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#C62828"/></marker><marker id="mv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#15803D"/></marker><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B45309"/></marker></defs>
+<rect width="2600" height="806" fill="#fff"/>
+<text x="20" y="26.0" font-size="17" font-weight="700" fill="#160F2E" text-anchor="start" dominant-baseline="central"><tspan x="20" dy="0">Proceso de venta de entradas, verificación del pago e ingreso al evento · TicketDrams S.A. (BPMN 2.0)</tspan></text>
+<rect x="10" y="56" width="2580" height="670" fill="none" stroke="#160F2E" stroke-width="1.7"/>
+<rect x="10" y="56" width="38" height="670" fill="#160F2E"/>
+<text x="29" y="391.0" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 29 391.0)">TicketDrams S.A.</text>
+<rect x="48" y="56" width="2542" height="140" fill="#FFFFFF" stroke="#D9D3EA" stroke-width="1"/>
+<rect x="48" y="56" width="92" height="140" fill="#F1EDF9" stroke="#D9D3EA" stroke-width="1"/>
+<text x="99.0" y="126.0" font-size="12.5" font-weight="700" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="99.0" dy="0">Cliente</tspan></text>
+<rect x="48" y="196" width="2542" height="150" fill="#FAF7FF" stroke="#D9D3EA" stroke-width="1"/>
+<rect x="48" y="196" width="92" height="150" fill="#F1EDF9" stroke="#D9D3EA" stroke-width="1"/>
+<text x="99.0" y="263.75" font-size="12.5" font-weight="700" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="99.0" dy="0">TicketDrams</tspan><tspan x="99.0" dy="14.5">ERP (sistema)</tspan></text>
+<rect x="48" y="346" width="2542" height="230" fill="#FFFFFF" stroke="#D9D3EA" stroke-width="1"/>
+<rect x="48" y="346" width="92" height="230" fill="#F1EDF9" stroke="#D9D3EA" stroke-width="1"/>
+<text x="99.0" y="461.0" font-size="12.5" font-weight="700" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="99.0" dy="0">Administrador</tspan></text>
+<rect x="48" y="576" width="2542" height="150" fill="#FFFFFF" stroke="#D9D3EA" stroke-width="1"/>
+<rect x="48" y="576" width="92" height="150" fill="#F1EDF9" stroke="#D9D3EA" stroke-width="1"/>
+<text x="99.0" y="636.5" font-size="12.5" font-weight="700" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="99.0" dy="0">Organizador</tspan><tspan x="99.0" dy="14.5">(puerta del</tspan><tspan x="99.0" dy="14.5">evento)</tspan></text>
+<circle cx="185" cy="126" r="17" fill="#E8F6EC" stroke="#15803D" stroke-width="2"/>
+<text x="185" y="155.5" font-size="11" font-weight="600" fill="#4B4766" text-anchor="middle" dominant-baseline="central"><tspan x="185" dy="0">Quiere ir</tspan><tspan x="185" dy="13">a un evento</tspan></text>
+<rect x="235.0" y="94.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#160F2E" stroke-width="1.7"/>
+<g transform="translate(244.0,100.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="320" y="121.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="320" dy="0">Elige evento, localidad</tspan><tspan x="320" dy="14">y cantidad en la tienda</tspan></text>
+<rect x="435.0" y="94.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#160F2E" stroke-width="1.7"/>
+<g transform="translate(444.0,100.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="520" y="121.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="520" dy="0">Inicia sesión o</tspan><tspan x="520" dy="14">crea su cuenta</tspan></text>
+<rect x="435.0" y="234.0" width="170" height="64" rx="10" fill="#F3EEFF" stroke="#7C3AED" stroke-width="1.7"/>
+<g transform="translate(443.0,241.0)"><rect width="13" height="10" rx="2" fill="none" stroke="#7C3AED" stroke-width="1.3"/><path d="M3 13h7" stroke="#7C3AED" stroke-width="1.3"/></g>
+<text x="520" y="261.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="520" dy="0">Cotiza y valida reglas:</tspan><tspan x="520" dy="14">cupo, máx. 6, cierre 2 h</tspan></text>
+<path d="M700 241 L725 266 L700 291 L675 266 Z" fill="#FFF8E6" stroke="#B45309" stroke-width="1.7"/>
+<path d="M692 258 L708 274 M708 258 L692 274" stroke="#B45309" stroke-width="2.3"/>
+<text x="669" y="223" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="end">¿Cumple las</text>
+<text x="669" y="236" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="end">reglas?</text>
+<rect x="615.0" y="94.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#C62828" stroke-width="1.7"/>
+<g transform="translate(624.0,100.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="700" y="121.0" font-size="12" font-weight="500" fill="#7F1D1D" text-anchor="middle" dominant-baseline="central"><tspan x="700" dy="0">Ve el motivo</tspan><tspan x="700" dy="14">(sin cupo / límite)</tspan></text>
+<circle cx="850" cy="126" r="17" fill="#FDECEC" stroke="#C62828" stroke-width="4"/>
+<text x="850" y="155.5" font-size="11" font-weight="600" fill="#4B4766" text-anchor="middle" dominant-baseline="central"><tspan x="850" dy="0">Compra no</tspan><tspan x="850" dy="13">realizada</tspan></text>
+<rect x="915.0" y="94.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#160F2E" stroke-width="1.7"/>
+<g transform="translate(924.0,100.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="1000" y="121.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="1000" dy="0">Acepta términos y</tspan><tspan x="1000" dy="14">elige forma de pago</tspan></text>
+<path d="M1160 241 L1185 266 L1160 291 L1135 266 Z" fill="#FFF8E6" stroke="#B45309" stroke-width="1.7"/>
+<path d="M1152 258 L1168 274 M1168 258 L1152 274" stroke="#B45309" stroke-width="2.3"/>
+<text x="1129" y="223" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="end">¿Forma de</text>
+<text x="1129" y="236" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="end">pago?</text>
+<rect x="1255.0" y="234.0" width="170" height="64" rx="10" fill="#F3EEFF" stroke="#7C3AED" stroke-width="1.7"/>
+<g transform="translate(1263.0,241.0)"><rect width="13" height="10" rx="2" fill="none" stroke="#7C3AED" stroke-width="1.3"/><path d="M3 13h7" stroke="#7C3AED" stroke-width="1.3"/></g>
+<text x="1340" y="261.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="1340" dy="0">Autoriza la tarjeta</tspan><tspan x="1340" dy="14">(Luhn, fondos)</tspan></text>
+<path d="M1520 241 L1545 266 L1520 291 L1495 266 Z" fill="#FFF8E6" stroke="#B45309" stroke-width="1.7"/>
+<path d="M1512 258 L1528 274 M1528 258 L1512 274" stroke="#B45309" stroke-width="2.3"/>
+<text x="1489" y="223" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="end">¿Pago</text>
+<text x="1489" y="236" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="end">aprobado?</text>
+<rect x="1435.0" y="94.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#C62828" stroke-width="1.7"/>
+<g transform="translate(1444.0,100.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="1520" y="121.0" font-size="12" font-weight="500" fill="#7F1D1D" text-anchor="middle" dominant-baseline="central"><tspan x="1520" dy="0">Ve el rechazo; queda</tspan><tspan x="1520" dy="14">en el libro (auditoría)</tspan></text>
+<rect x="1075.0" y="384.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#160F2E" stroke-width="1.7"/>
+<g transform="translate(1084.0,390.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="1160" y="411.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="1160" dy="0">Verifica el depósito en</tspan><tspan x="1160" dy="14">la cuenta recaudadora</tspan></text>
+<path d="M1340 391 L1365 416 L1340 441 L1315 416 Z" fill="#FFF8E6" stroke="#B45309" stroke-width="1.7"/>
+<path d="M1332 408 L1348 424 M1348 408 L1332 424" stroke="#B45309" stroke-width="2.3"/>
+<text x="1371" y="373" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="start">¿Depósito correcto</text>
+<text x="1371" y="386" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="start">dentro de 24 h?</text>
+<rect x="1255.0" y="489.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#C62828" stroke-width="1.7"/>
+<g transform="translate(1264.0,495.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="1340" y="516.0" font-size="12" font-weight="500" fill="#7F1D1D" text-anchor="middle" dominant-baseline="central"><tspan x="1340" dy="0">Rechaza: se liberan</tspan><tspan x="1340" dy="14">los cupos y se avisa</tspan></text>
+<circle cx="1460" cy="521" r="17" fill="#FDECEC" stroke="#C62828" stroke-width="4"/>
+<text x="1460" y="550.5" font-size="11" font-weight="600" fill="#4B4766" text-anchor="middle" dominant-baseline="central"><tspan x="1460" dy="0">Reserva</tspan><tspan x="1460" dy="13">anulada</tspan></text>
+<rect x="1640.0" y="234.0" width="200" height="64" rx="10" fill="#F3EEFF" stroke="#7C3AED" stroke-width="1.7"/>
+<g transform="translate(1648.0,241.0)"><rect width="13" height="10" rx="2" fill="none" stroke="#7C3AED" stroke-width="1.3"/><path d="M3 13h7" stroke="#7C3AED" stroke-width="1.3"/></g>
+<text x="1740" y="254.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="1740" dy="0">Descuenta cupos, emite</tspan><tspan x="1740" dy="14">tickets QR, registra</tspan><tspan x="1740" dy="14">VENTA y envía correo</tspan></text>
+<rect x="1665.0" y="489.0" width="210" height="64" rx="10" fill="#FFFFFF" stroke="#160F2E" stroke-width="1.7"/>
+<g transform="translate(1674.0,495.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="1770" y="516.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="1770" dy="0">Revisa el panel (MIS) y</tspan><tspan x="1770" dy="14">la estrategia de precios (DSS)</tspan></text>
+<rect x="1955.0" y="614.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#160F2E" stroke-width="1.7"/>
+<g transform="translate(1964.0,620.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="2040" y="641.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="2040" dy="0">Escanea el QR</tspan><tspan x="2040" dy="14">en la puerta</tspan></text>
+<path d="M2200 621 L2225 646 L2200 671 L2175 646 Z" fill="#FFF8E6" stroke="#B45309" stroke-width="1.7"/>
+<path d="M2192 638 L2208 654 M2208 638 L2192 654" stroke="#B45309" stroke-width="2.3"/>
+<text x="2200" y="688" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="middle">¿QR válido</text>
+<text x="2200" y="701" font-size="11.5" font-weight="600" fill="#78350F" text-anchor="middle">y sin usar?</text>
+<rect x="2285.0" y="614.0" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#C62828" stroke-width="1.7"/>
+<g transform="translate(2294.0,620.0)" fill="none" stroke="#6B6488" stroke-width="1.2"><circle cx="5" cy="4" r="3"/><path d="M0 13 q5 -7 10 0"/></g>
+<text x="2370" y="641.0" font-size="12" font-weight="500" fill="#7F1D1D" text-anchor="middle" dominant-baseline="central"><tspan x="2370" dy="0">Niega el ingreso</tspan><tspan x="2370" dy="14">(usado / anulado)</tspan></text>
+<circle cx="2500" cy="646" r="17" fill="#FDECEC" stroke="#C62828" stroke-width="4"/>
+<text x="2500" y="675.5" font-size="11" font-weight="600" fill="#4B4766" text-anchor="middle" dominant-baseline="central"><tspan x="2500" dy="0">Ingreso</tspan><tspan x="2500" dy="13">negado</tspan></text>
+<rect x="2115.0" y="234.0" width="170" height="64" rx="10" fill="#F3EEFF" stroke="#7C3AED" stroke-width="1.7"/>
+<g transform="translate(2123.0,241.0)"><rect width="13" height="10" rx="2" fill="none" stroke="#7C3AED" stroke-width="1.3"/><path d="M3 13h7" stroke="#7C3AED" stroke-width="1.3"/></g>
+<text x="2200" y="261.0" font-size="12" font-weight="500" fill="#160F2E" text-anchor="middle" dominant-baseline="central"><tspan x="2200" dy="0">Marca el ticket usado</tspan><tspan x="2200" dy="14">y registra CHECKIN</tspan></text>
+<circle cx="2200" cy="126" r="17" fill="#FDECEC" stroke="#C62828" stroke-width="4"/>
+<text x="2200" y="81.5" font-size="11" font-weight="600" fill="#4B4766" text-anchor="middle" dominant-baseline="central"><tspan x="2200" dy="0">Asistió al</tspan><tspan x="2200" dy="13">evento</tspan></text>
+<path d="M202 126 L235.0 126" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M405.0 126 L435.0 126" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M520 158.0 L520 234.0" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M605.0 266 L675 266" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M700 241 L700 158.0" fill="none" stroke="#C62828" stroke-width="1.7" marker-end="url(#mr)"/>
+<rect x="707.4" y="198" width="29.2" height="20" rx="10" fill="#fff" stroke="#C62828" stroke-width="1"/>
+<text x="722" y="208.0" font-size="11" font-weight="700" fill="#C62828" text-anchor="middle" dominant-baseline="central"><tspan x="722" dy="0">No</tspan></text>
+<path d="M785.0 126 L833 126" fill="none" stroke="#C62828" stroke-width="1.7" marker-end="url(#mr)"/>
+<path d="M725 266 L1000 266 L1000 158.0" fill="none" stroke="#15803D" stroke-width="1.7" marker-end="url(#mv)"/>
+<rect x="760.4" y="242" width="29.2" height="20" rx="10" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="775" y="252.0" font-size="11" font-weight="700" fill="#15803D" text-anchor="middle" dominant-baseline="central"><tspan x="775" dy="0">Sí</tspan></text>
+<path d="M1085.0 126 L1160 126 L1160 241" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M1185 266 L1255.0 266" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<rect x="1188.9" y="241" width="62.199999999999996" height="20" rx="10" fill="#fff" stroke="#3F3A5A" stroke-width="1"/>
+<text x="1220.0" y="251.0" font-size="11" font-weight="700" fill="#3F3A5A" text-anchor="middle" dominant-baseline="central"><tspan x="1220.0" dy="0">Tarjeta</tspan></text>
+<path d="M1160 291 L1160 384.0" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<rect x="1109.1" y="318" width="101.8" height="20" rx="10" fill="#fff" stroke="#3F3A5A" stroke-width="1"/>
+<text x="1160" y="328.0" font-size="11" font-weight="700" fill="#3F3A5A" text-anchor="middle" dominant-baseline="central"><tspan x="1160" dy="0">Transferencia</tspan></text>
+<path d="M1425.0 266 L1495 266" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M1520 241 L1520 158.0" fill="none" stroke="#C62828" stroke-width="1.7" marker-end="url(#mr)"/>
+<rect x="1527.4" y="198" width="29.2" height="20" rx="10" fill="#fff" stroke="#C62828" stroke-width="1"/>
+<text x="1542" y="208.0" font-size="11" font-weight="700" fill="#C62828" text-anchor="middle" dominant-baseline="central"><tspan x="1542" dy="0">No</tspan></text>
+<path d="M1520 94.0 L1520 80.0 L1000 80.0 L1000 94.0" fill="none" stroke="#C62828" stroke-width="1.7" marker-end="url(#mr)" stroke-dasharray="6 5"/>
+<rect x="1222.3" y="70.0" width="75.4" height="20" rx="10" fill="#fff" stroke="#C62828" stroke-width="1"/>
+<text x="1260.0" y="80.0" font-size="11" font-weight="700" fill="#C62828" text-anchor="middle" dominant-baseline="central"><tspan x="1260.0" dy="0">reintenta</tspan></text>
+<path d="M1545 266 L1640 266" fill="none" stroke="#15803D" stroke-width="1.7" marker-end="url(#mv)"/>
+<rect x="1565.4" y="242" width="29.2" height="20" rx="10" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1580" y="252.0" font-size="11" font-weight="700" fill="#15803D" text-anchor="middle" dominant-baseline="central"><tspan x="1580" dy="0">Sí</tspan></text>
+<path d="M1245.0 416 L1315 416" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M1340 441 L1340 489.0" fill="none" stroke="#C62828" stroke-width="1.7" marker-end="url(#mr)"/>
+<rect x="1347.4" y="458" width="29.2" height="20" rx="10" fill="#fff" stroke="#C62828" stroke-width="1"/>
+<text x="1362" y="468.0" font-size="11" font-weight="700" fill="#C62828" text-anchor="middle" dominant-baseline="central"><tspan x="1362" dy="0">No</tspan></text>
+<path d="M1425.0 521 L1443 521" fill="none" stroke="#C62828" stroke-width="1.7" marker-end="url(#mr)"/>
+<path d="M1365 416 L1740 416 L1740 298.0" fill="none" stroke="#15803D" stroke-width="1.7" marker-end="url(#mv)"/>
+<rect x="1395.4" y="392" width="29.2" height="20" rx="10" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1410" y="402.0" font-size="11" font-weight="700" fill="#15803D" text-anchor="middle" dominant-baseline="central"><tspan x="1410" dy="0">Sí</tspan></text>
+<path d="M1840 266 L1940 266 L1940 646 L1955.0 646" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<text x="1890" y="252.0" font-size="10.5" font-weight="500" fill="#6B6488" text-anchor="middle" dominant-baseline="central"><tspan x="1890" dy="0">día del evento</tspan></text>
+<path d="M2125.0 646 L2175 646" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M2225 646 L2285.0 646" fill="none" stroke="#C62828" stroke-width="1.7" marker-end="url(#mr)"/>
+<rect x="2235.4" y="622" width="29.2" height="20" rx="10" fill="#fff" stroke="#C62828" stroke-width="1"/>
+<text x="2250" y="632.0" font-size="11" font-weight="700" fill="#C62828" text-anchor="middle" dominant-baseline="central"><tspan x="2250" dy="0">No</tspan></text>
+<path d="M2455.0 646 L2483 646" fill="none" stroke="#C62828" stroke-width="1.7" marker-end="url(#mr)"/>
+<path d="M2200 621 L2200 298.0" fill="none" stroke="#15803D" stroke-width="1.7" marker-end="url(#mv)"/>
+<rect x="2163.4" y="426" width="29.2" height="20" rx="10" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="2178" y="436.0" font-size="11" font-weight="700" fill="#15803D" text-anchor="middle" dominant-baseline="central"><tspan x="2178" dy="0">Sí</tspan></text>
+<path d="M2200 234.0 L2200 143" fill="none" stroke="#3F3A5A" stroke-width="1.7" marker-end="url(#m)"/>
+<path d="M1800 298.0 L1800 489.0" stroke="#7D7896" stroke-width="1.4" stroke-dasharray="3 4" fill="none" marker-end="url(#m)"/>
+<text x="1808" y="439.75" font-size="10.5" font-weight="500" fill="#6B6488" text-anchor="start" dominant-baseline="central"><tspan x="1808" dy="0">ventas, tickets y</tspan><tspan x="1808" dy="12.5">transacciones</tspan></text>
+<g transform="translate(1554,481)"><path d="M0 8 Q36 -6 72 8 L72 54 Q36 68 0 54 Z" fill="#E8F6EC" stroke="#15803D" stroke-width="1.7"/><path d="M0 8 Q36 22 72 8" fill="none" stroke="#15803D" stroke-width="1.7"/></g>
+<text x="1590" y="525.0" font-size="12" font-weight="700" fill="#14532D" text-anchor="middle" dominant-baseline="central"><tspan x="1590" dy="0">MongoDB</tspan></text>
+<text x="1590" y="563.0" font-size="10.5" font-weight="500" fill="#4B4766" text-anchor="middle" dominant-baseline="central"><tspan x="1590" dy="0">ventas · tickets · transacciones</tspan></text>
+<path d="M1665 521 L1630 521" stroke="#7D7896" stroke-width="1.4" stroke-dasharray="3 4" fill="none" marker-end="url(#m)"/>
+<rect x="60" y="753" width="30" height="22" rx="5" fill="#FFFFFF" stroke="#160F2E" stroke-width="1.7"/>
+<text x="100" y="764.0" font-size="12" font-weight="500" fill="#4B4766" text-anchor="start" dominant-baseline="central"><tspan x="100" dy="0">Tarea de una persona</tspan></text>
+<rect x="275" y="753" width="30" height="22" rx="5" fill="#F3EEFF" stroke="#7C3AED" stroke-width="1.7"/>
+<text x="315" y="764.0" font-size="12" font-weight="500" fill="#4B4766" text-anchor="start" dominant-baseline="central"><tspan x="315" dy="0">Tarea del sistema</tspan></text>
+<rect x="490" y="753" width="30" height="22" rx="5" fill="#FFFFFF" stroke="#C62828" stroke-width="1.7"/>
+<text x="530" y="764.0" font-size="12" font-weight="500" fill="#4B4766" text-anchor="start" dominant-baseline="central"><tspan x="530" dy="0">Ruta de excepción</tspan></text>
+<path d="M720 750 L734 764 L720 778 L706 764 Z" fill="#FFF8E6" stroke="#B45309" stroke-width="1.7"/>
+<text x="745" y="764.0" font-size="12" font-weight="500" fill="#4B4766" text-anchor="start" dominant-baseline="central"><tspan x="745" dy="0">Compuerta exclusiva (decisión)</tspan></text>
+<circle cx="989" cy="764" r="11" fill="#E8F6EC" stroke="#15803D" stroke-width="2"/>
+<text x="1009" y="764.0" font-size="12" font-weight="500" fill="#4B4766" text-anchor="start" dominant-baseline="central"><tspan x="1009" dy="0">Inicio</tspan></text>
+<circle cx="1079" cy="764" r="11" fill="#FDECEC" stroke="#C62828" stroke-width="3.5"/>
+<text x="1099" y="764.0" font-size="12" font-weight="500" fill="#4B4766" text-anchor="start" dominant-baseline="central"><tspan x="1099" dy="0">Fin</tspan></text>
+<path d="M1155 764 L1195 764" stroke="#7D7896" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text x="1205" y="764.0" font-size="12" font-weight="500" fill="#4B4766" text-anchor="start" dominant-baseline="central"><tspan x="1205" dy="0">Flujo de datos</tspan></text>
+</svg>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Eventos{% endblock %}
+{% block crumbs %}<i class="ti ti-calendar-event"></i> Operación <span>/</span> Eventos y aforos{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Eventos y aforos</h1><p>Cada evento tiene sus localidades con precio y aforo. El inventario se descuenta solo con cada venta y vuelve con cada reembolso.</p></div>
+  <div class="actions"><a class="btn" href="/" target="_blank"><i class="ti ti-building-store"></i>Ver en la tienda</a>
+    <a class="btn btn-primary" href="{% url 'eventos:nuevo' %}"><i class="ti ti-plus"></i>Nuevo evento</a></div>
+</div>
+<div class="card" style="margin-bottom:20px">
+  <form class="filters" method="get" style="border-bottom:0">
+    <div class="tabs">{% for k, n, c in filtros %}<a href="?estado={{ k }}&categoria={{ categoria }}" class="{% if filtro == k %}on{% endif %}">{{ n }} <span class="count">{{ c }}</span></a>{% endfor %}</div>
+    <input type="hidden" name="estado" value="{{ filtro }}">
+    <select name="categoria" onchange="this.form.submit()" style="margin-left:auto"><option value="">Todas las categorías</option>
+      {% for c in categorias %}<option value="{{ c }}" {% if c == categoria %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <div class="input-icon" style="max-width:260px"><i class="ti ti-search"></i><input type="search" name="q" value="{{ q }}" placeholder="Buscar evento o lugar"></div>
+  </form>
+</div>
+{% if proximos %}
+<h2 style="margin-bottom:12px">Próximos</h2>
+<div class="ev-grid">{% for e in proximos %}{% url 'eventos:detalle' e|id as u %}{% include "partials/ev_card.html" with e=e url=u estado_badge=True %}{% endfor %}</div>
+{% endif %}
+{% if pasados %}
+<h2 style="margin:28px 0 12px">Realizados y cancelados</h2>
+<div class="ev-grid">{% for e in pasados %}{% url 'eventos:detalle' e|id as u %}{% include "partials/ev_card.html" with e=e url=u estado_badge=True %}{% endfor %}</div>
+{% endif %}
+{% if not proximos and not pasados %}<div class="card"><div class="empty"><i class="ti ti-calendar-off"></i><h3>No hay eventos con ese filtro</h3><p>Cambia el filtro o crea un evento nuevo.</p></div></div>{% endif %}
+{% endblock %}

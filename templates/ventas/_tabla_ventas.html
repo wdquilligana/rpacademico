@@ -1,0 +1,20 @@
+{% load erp %}{% if ventas %}
+<div class="table-wrap"><table class="table table-compact">
+  <thead><tr><th>Venta</th><th>Fecha</th>{% if not sin_evento %}<th>Evento</th>{% endif %}<th>Cliente</th><th>Canal y pago</th><th class="num">Entradas</th><th class="num">Total</th><th>Estado</th></tr></thead>
+  <tbody>{% for v in ventas %}
+    <tr data-href="{% url 'ventas:detalle' v.codigo %}" {% if v.estado == 'rechazada' %}class="is-late"{% endif %}>
+      <td class="mono strong">{{ v.codigo }}</td>
+      <td class="text-2" style="white-space:nowrap">{{ v.fecha|date:"d/m/Y H:i" }}</td>
+      {% if not sin_evento %}<td>{{ v.evento_nombre|truncatechars:30 }}</td>{% endif %}
+      <td>{% if v.cliente %}{{ v.cliente.apellidos }} {{ v.cliente.nombres|primero }}{% else %}—{% endif %}</td>
+      <td class="small text-2"><span class="pill {% if v.canal == 'online' %}blue{% endif %}"><i class="ti {% if v.canal == 'online' %}ti-world{% else %}ti-building-store{% endif %}"></i>{% if v.canal == 'online' %}Online{% else %}Taquilla{% endif %}</span>
+        {% if v.metodo == 'tarjeta' %}{{ v.pago.marca }} ····{{ v.pago.ultimos4 }}{% elif v.metodo == 'transferencia' %}Transferencia{% else %}Efectivo{% endif %}
+        {% if v.estado == 'rechazada' %}<div style="color:var(--danger)">{{ v.pago.mensaje|truncatechars:48 }}</div>{% endif %}</td>
+      <td class="num">{{ v.cantidad }}</td>
+      <td class="num strong" style="{% if v.estado != 'pagada' %}color:var(--muted);text-decoration:line-through{% endif %}">{{ v.total_c|dinero }}</td>
+      <td>{% estado v.estado %}</td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<div class="empty"><i class="ti ti-receipt-off"></i><h3>Aún no hay ventas</h3><p>Aquí aparecerán las compras online y de taquilla.</p></div>
+{% endif %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block title %}{{ evento.nombre }}{% endblock %}
+{% block crumbs %}<i class="ti ti-calendar-star"></i> <a href="/organizador/">Mis eventos</a> <span>/</span> {{ evento.codigo }}{% endblock %}
+{% block content %}
+<div class="poster {{ evento.categoria|cat_clase }}" style="padding:24px 26px;margin-bottom:18px;{% if evento.imagen_id %}background:linear-gradient(90deg,rgba(15,8,32,.95) 35%,rgba(15,8,32,.5)),url('/media/{{ evento.imagen_id }}/') center/cover{% endif %}">
+  <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    {% if evento.imagen_id %}<img src="/media/{{ evento.imagen_id }}/" alt="" style="width:84px;border-radius:10px">{% endif %}
+    <div><div style="display:flex;gap:8px;align-items:center">{% estado evento.estado_visible %}</div><h1 style="font-size:26px;margin:6px 0">{{ evento.nombre }}</h1>
+      <div style="font-size:15px;opacity:.92"><i class="ti ti-map-pin"></i> {{ evento.recinto }} · <i class="ti ti-clock"></i> {{ evento.fecha|larga|capfirst }} {{ evento.fecha|date:"H:i" }}</div></div>
+    <div class="actions" style="margin-left:auto"><a class="btn btn-sm" href="/evento/{{ evento.codigo }}/" target="_blank"><i class="ti ti-external-link"></i>Ver en la tienda</a><a class="btn btn-sm" href="/organizador/acceso/"><i class="ti ti-scan"></i>Control de acceso</a></div>
+  </div></div>
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="card kpi"><span class="kpi-label">Ocupación</span><span class="kpi-value" style="font-size:24px">{{ evento.ocupacion|pct }}</span><div class="cap-bar"><span style="width:{{ evento.ocupacion|unlocalize }}%"></span></div><span class="kpi-foot">{{ evento.vendidas_total|num }} de {{ evento.aforo_total|num }} cupos</span></div>
+  <div class="card kpi"><span class="kpi-label">Monto por liquidar</span><span class="kpi-value" style="font-size:24px">{{ liquidar_c|dinero }}</span><span class="kpi-foot">{{ compras|num }} compras</span></div>
+  <div class="card kpi"><span class="kpi-label">Canal de venta</span><span class="kpi-value" style="font-size:20px">{{ canal.online|num }} online</span><span class="kpi-foot">{{ canal.taquilla|num }} en taquilla</span></div>
+  <div class="card kpi"><span class="kpi-label">Ya ingresaron</span><span class="kpi-value" style="font-size:24px">{{ ingresados|num }}</span><span class="kpi-foot">Tickets validados en puerta</span></div>
+</div>
+<div class="grid g-main">
+  <div class="stack">
+    <div class="card"><div class="card-head"><div><h2>Entradas vendidas por día</h2><p>Ritmo de venta de tu evento</p></div></div><div class="card-body"><div class="chart-box sm"><canvas id="ch"></canvas></div></div></div>
+    <div class="card"><div class="card-head"><div><h2>Ventas por localidad</h2></div></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Localidad</th><th class="num">Precio</th><th class="num">Vendidas</th><th class="num">Disponibles</th><th style="min-width:130px">Ocupación</th><th class="num">Por liquidar</th></tr></thead><tbody>
+      {% for l in evento.localidades %}<tr><td class="strong">{{ l.nombre }}</td><td class="num">{{ l.precio_c|dinero }}</td><td class="num">{{ l.vendidas|num }}</td><td class="num">{{ l.disponibles|num }}</td>
+        <td><div class="cap-bar"><span style="width:{{ l.ocupacion|unlocalize }}%"></span></div><div class="small muted">{{ l.ocupacion|pct:0 }}</div></td><td class="num strong">{{ l.liq.importe_c|dinero }}</td></tr>{% endfor %}
+      </tbody><tfoot><tr><td colspan="5">Total a liquidar</td><td class="num">{{ liquidar_c|dinero }}</td></tr></tfoot></table></div></div>
+  </div>
+  <div class="stack">
+    <div class="card card-pad"><h3 style="margin-bottom:12px">Últimas compras</h3>
+      {% for v in ultimas %}<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14.5px"><span><span class="mono">{{ v.codigo }}</span><div class="muted small">{{ v.fecha|date:"d/m H:i" }} · {% if v.canal == 'online' %}Online{% else %}Taquilla{% endif %}</div></span><b>{{ v.cantidad }} × {{ v.items.0.nombre }}</b></div>
+      {% empty %}<p class="small text-2">Todavía no hay compras.</p>{% endfor %}</div>
+    <div class="callout"><i class="ti ti-info-circle"></i><div>El <b>monto por liquidar</b> es el valor de tus entradas. El cargo por servicio ({{ reglas.cargo_servicio_pct }}%) lo paga el comprador y corresponde a TicketDrams.</div></div>
+  </div>
+</div>
+{{ serie|json_script:"dataSerie" }}
+{% endblock %}
+{% block scripts %}
+<script>
+var s = JSON.parse(document.getElementById("dataSerie").textContent);
+new Chart(document.getElementById("ch"), { type: "bar", data: { labels: s.map(function (x) { return x.dia; }), datasets: [{ data: s.map(function (x) { return x.entradas; }), backgroundColor: "#7C3AED", borderRadius: 4 }] },
+  options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
+</script>
+{% endblock %}

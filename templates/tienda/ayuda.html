@@ -1,0 +1,18 @@
+{% extends "tienda/base.html" %}
+{% block title %}Ayuda y soporte{% endblock %}
+{% block content %}
+<div class="auth-box" style="max-width:640px"><div class="card">
+  <h1 style="font-size:26px;font-weight:850">¿En qué te ayudamos?</h1>
+  <p class="text-2" style="margin:6px 0 20px">Te responderemos a {{ cliente.email }} en menos de 24 horas.</p>
+  <form method="post" class="stack" style="gap:14px">{% csrf_token %}
+    <div class="form-grid">
+      <div class="field"><label>Tipo</label><select name="tipo"><option value="consulta">Consulta</option><option value="reclamo">Reclamo</option><option value="cambio_datos">Cambio de datos</option></select></div>
+      <div class="field"><label>Compra relacionada <span class="muted" style="font-weight:400">(opcional)</span></label><select name="venta"><option value="">Ninguna</option>{% for x in ventas %}<option value="{{ x.codigo }}">{{ x.codigo }} · {{ x.evento_nombre|truncatechars:30 }}</option>{% endfor %}</select></div>
+      <div class="field full"><label>Asunto</label><input type="text" name="asunto" required value="{{ v.asunto }}" placeholder="No me llegó el correo con mis entradas"></div>
+      <div class="field full"><label>Detalle</label><textarea name="detalle" rows="5">{{ v.detalle }}</textarea></div>
+    </div>
+    <button class="btn btn-pink btn-lg" type="submit"><i class="ti ti-send"></i>Enviar mensaje</button>
+  </form>
+  <p class="small muted" style="margin-top:14px">Para devoluciones usa el botón en <a href="{% url 'tienda:mis_entradas' %}">Mis entradas</a> (solo dentro de las {{ reglas.devolucion_horas_compra }} h siguientes a tu compra).</p>
+</div></div>
+{% endblock %}

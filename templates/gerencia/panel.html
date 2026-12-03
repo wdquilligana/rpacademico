@@ -1,0 +1,171 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block title %}Panel gerencial{% endblock %}
+{% block crumbs %}<i class="ti ti-layout-dashboard"></i> Gerencia <span>/</span> Panel gerencial{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Panel gerencial</h1>
+    <p>Indicadores de {{ mes|mes }} calculados con las ventas, reembolsos y aforos registrados en el ERP.</p>
+  </div>
+  <form method="get" class="actions">
+    <label for="mes" class="small muted">Período</label>
+    <select id="mes" name="mes" onchange="this.form.submit()" style="width:190px">
+      {% for m in meses %}<option value="{{ m|date:'Y-m' }}" {% if m|date:'Y-m' == mes_sel %}selected{% endif %}>{{ m|mes|capfirst }}</option>{% endfor %}
+    </select>
+    <a class="btn" href="/panel/precios/"><i class="ti ti-scale"></i>Estrategia de precios</a>
+  </form>
+</div>
+
+<div class="grid g-2">
+  {% with v=ocupacion.valor %}
+  <div class="card kpi kpi-hero">
+    <span class="tag pill blue">Indicador 1 · MIS</span>
+    <div class="kpi-top" style="justify-content:flex-start;gap:12px">
+      <div class="kpi-icon {% if v >= meta_ocupacion %}tone-green{% else %}tone-amber{% endif %}"><i class="ti ti-armchair"></i></div>
+      <div class="kpi-label">Ocupación de eventos</div>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <div class="kpi-value">{{ v|pct }}</div>
+      {% if v > ocupacion_ant %}<span class="delta up"><i class="ti ti-trending-up"></i>{{ ocupacion_ant|pct }} el mes anterior</span>
+      {% elif v < ocupacion_ant %}<span class="delta down"><i class="ti ti-trending-down"></i>{{ ocupacion_ant|pct }} el mes anterior</span>{% endif %}
+    </div>
+    <div class="progress {% if v >= meta_ocupacion %}ok{% else %}warn{% endif %}"><span style="width:{{ v|floatformat:0 }}%"></span></div>
+    <div class="kpi-foot">
+      <span>{{ ocupacion.vendidas|num }} de {{ ocupacion.aforo|num }} cupos vendidos</span><span>·</span>
+      <span>{{ ocupacion.eventos|length }} evento{{ ocupacion.eventos|length|pluralize }}</span><span>·</span><span>Meta ≥ {{ meta_ocupacion }}%</span>
+    </div>
+    <div class="callout {% if not bajo_meta %}success{% else %}warning{% endif %}" style="padding:10px 12px;font-size:14.5px">
+      <i class="ti {% if not bajo_meta %}ti-circle-check{% else %}ti-speakerphone{% endif %}" style="font-size:18px"></i>
+      <span>{% if not bajo_meta %}Todos los eventos del mes alcanzaron la meta de ocupación.{% else %}{{ bajo_meta|length }} evento{{ bajo_meta|length|pluralize }} quedaron bajo la meta: {% for e in bajo_meta|slice:":3" %}{{ e.nombre }} ({{ e.ocupacion|pct:0 }}){% if not forloop.last %}, {% endif %}{% endfor %}. Reforzar su promoción o revisar precios.{% endif %}</span>
+    </div>
+    <details class="ficha-toggle"><summary><i class="ti ti-info-circle"></i>Ficha del indicador</summary>
+      <div class="ficha">
+        <div><span class="k">Fórmula</span><span class="v">{{ fichas.ocupacion.formula }}</span></div>
+        <div><span class="k">Período</span><span class="v">{{ fichas.ocupacion.periodo }}</span></div>
+        <div><span class="k">Pregunta</span><span class="v">{{ fichas.ocupacion.pregunta }}</span></div>
+        <div><span class="k">Fuente</span><span class="v">{{ fichas.ocupacion.fuente }}</span></div>
+      </div>
+    </details>
+  </div>
+  {% endwith %}
+
+  <div class="card kpi kpi-hero">
+    <span class="tag pill blue">Indicador 2 · MIS</span>
+    <div class="kpi-top" style="justify-content:flex-start;gap:12px">
+      <div class="kpi-icon tone-blue"><i class="ti ti-cash"></i></div>
+      <div class="kpi-label">Ventas netas del mes</div>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <div class="kpi-value">{{ ventas.valor_c|dinero }}</div>
+      {% if ventas_var is not None %}{% if ventas_var >= 0 %}<span class="delta up"><i class="ti ti-trending-up"></i>+{{ ventas_var|pct }} vs mes anterior</span>
+      {% else %}<span class="delta down"><i class="ti ti-trending-down"></i>{{ ventas_var|pct }} vs mes anterior</span>{% endif %}{% endif %}
+    </div>
+    <div class="progress {% if cumplimiento >= 100 %}ok{% endif %}"><span style="width:{% if cumplimiento > 100 %}100{% else %}{{ cumplimiento|floatformat:0 }}{% endif %}%"></span></div>
+    <div class="kpi-foot">
+      <span><b class="strong" style="color:var(--text)">{{ cumplimiento|pct }}</b> de la meta de {{ meta_c|dinero }}</span><span>·</span>
+      <span>{{ ventas.entradas|num }} entradas</span><span>·</span><span>{{ ventas.reembolsos_c|dinero }} en reembolsos</span>
+    </div>
+    <div class="callout {% if cumplimiento >= 100 %}success{% else %}warning{% endif %}" style="padding:10px 12px;font-size:14.5px">
+      <i class="ti {% if cumplimiento >= 100 %}ti-circle-check{% else %}ti-target-arrow{% endif %}" style="font-size:18px"></i>
+      <span>{% if cumplimiento >= 100 %}Se superó la meta mensual de ventas.{% else %}Faltan {{ faltante_c|dinero }} para la meta.{% endif %}{% if categorias %} La categoría que más vendió fue {{ categorias.0.categoria }}{% endif %}{% for c in canales %}{% if c.canal == 'online' %} y el {{ c.pct|floatformat:0 }}% llegó por la tienda online{% endif %}{% endfor %}.</span>
+    </div>
+    <details class="ficha-toggle"><summary><i class="ti ti-info-circle"></i>Ficha del indicador</summary>
+      <div class="ficha">
+        <div><span class="k">Fórmula</span><span class="v">{{ fichas.ventas.formula }}</span></div>
+        <div><span class="k">Período</span><span class="v">{{ fichas.ventas.periodo }}</span></div>
+        <div><span class="k">Pregunta</span><span class="v">{{ fichas.ventas.pregunta }}</span></div>
+        <div><span class="k">Fuente</span><span class="v">{{ fichas.ventas.fuente }}</span></div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="grid g-4 mt">
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-label">Comisión TicketDrams</span><span class="kpi-icon tone-gold"><i class="ti ti-coin"></i></span></div>
+    <div class="kpi-value">{{ ventas.cargo_c|dinero }}</div><div class="kpi-foot">Cargo por servicio del {{ reglas.cargo_servicio_pct }}%</div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-label">Ticket promedio</span><span class="kpi-icon tone-navy"><i class="ti ti-receipt"></i></span></div>
+    <div class="kpi-value">{{ ticket_promedio_c|dinero }}</div><div class="kpi-foot">{{ ventas.numero|num }} compras en el mes</div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-label">Pagos rechazados</span><span class="kpi-icon tone-red"><i class="ti ti-credit-card-off"></i></span></div>
+    <div class="kpi-value">{{ rechazo_pct|pct }}</div><div class="kpi-foot">{{ rechazadas }} intentos, el cupo volvió al inventario</div></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-label">Solicitudes abiertas</span><span class="kpi-icon tone-blue"><i class="ti ti-headset"></i></span></div>
+    <div class="kpi-value">{{ solicitudes_abiertas }}</div><div class="kpi-foot"><span class="delta up">+{{ clientes_nuevos }}</span> clientes nuevos en el mes</div></div>
+</div>
+
+<div class="grid g-main mt">
+  <div class="card">
+    <div class="card-head"><div><h2>Ventas y ocupación · últimos 6 meses</h2><p>Barras: ventas netas del mes. Línea: ocupación de los eventos de cada mes.</p></div></div>
+    <div class="card-body">
+      <div class="legend" style="margin-bottom:12px"><span><i style="background:#7C3AED"></i>Ventas netas (eje izquierdo)</span><span><i style="background:#EC4899"></i>Ocupación (eje derecho)</span><span><i style="background:#F59E0B"></i>Meta de ventas</span></div>
+      <div class="chart-box"><canvas id="chartSerie"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Ventas por categoría</h2><p>{{ mes|mes|capfirst }}</p></div></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartCat"></canvas></div><div class="legend mt" id="legendCat"></div>
+      <div class="divider"></div>
+      {% for c in canales %}<div style="display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px"><span class="text-2"><i class="ti {% if c.canal == 'online' %}ti-world{% else %}ti-building-store{% endif %}"></i> {% if c.canal == 'online' %}Tienda online{% else %}Taquilla{% endif %}</span><b>{{ c.valor_c|dinero }} · {{ c.pct|pct:0 }}</b></div>
+      <div class="cap-bar" style="margin-bottom:12px"><span style="width:{{ c.pct|unlocalize }}%"></span></div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid g-2 mt">
+  <div class="card">
+    <div class="card-head"><div><h2>Ocupación por evento · {{ mes|mes }}</h2><p>Ordenados de menor a mayor ocupación</p></div></div>
+    {% if ocupacion.eventos %}
+    <div class="card-body stack" style="gap:14px">
+      {% for e in ocupacion.eventos %}
+      <a href="{% url 'eventos:detalle' e|id %}" style="color:inherit;text-decoration:none">
+        <div style="display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:5px"><span class="strong">{{ e.nombre }}</span><span class="{% if e.ocupacion < meta_ocupacion %}strong{% endif %}" style="{% if e.ocupacion < meta_ocupacion %}color:var(--warning){% endif %}">{{ e.ocupacion|pct }}</span></div>
+        <div class="cap-bar {% if e.ocupacion < meta_ocupacion %}bad{% endif %}"><span style="width:{{ e.ocupacion|unlocalize }}%"></span></div>
+      </a>{% endfor %}
+    </div>
+    {% else %}<div class="empty"><i class="ti ti-calendar-off"></i><h3>Sin eventos en este mes</h3></div>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Próximos eventos en venta</h2><p>En naranja los que necesitan promoción: bajo la meta y a menos de 30 días</p></div>
+      <a class="btn btn-sm" href="/eventos/?estado=publicado">Ver todos</a></div>
+    <div class="table-wrap"><table class="table table-compact">
+      <thead><tr><th>Evento</th><th class="num">Faltan</th><th>Ocupación</th><th></th></tr></thead>
+      <tbody>{% for e in proximos %}<tr {% if e.alerta %}style="background:#FFFBF2"{% endif %}>
+        <td><a class="strong" href="{% url 'eventos:detalle' e|id %}" style="color:var(--text)">{{ e.nombre|truncatechars:34 }}</a><div class="small muted">{{ e.fecha|date:"d M · H:i" }}</div></td>
+        <td class="num">{% if e.dias_restantes %}{{ e.dias_restantes }} d{% else %}Hoy{% endif %}</td>
+        <td style="min-width:120px"><div class="cap-bar {% if e.alerta %}bad{% endif %}"><span style="width:{{ e.ocupacion|unlocalize }}%"></span></div><div class="small muted" style="margin-top:3px">{{ e.ocupacion|pct:0 }} · {{ e.disponibles_total|num }} libres</div></td>
+        <td>{% if e.alerta %}<a class="btn btn-sm" href="/panel/precios/?evento={{ e|id }}">Simular precio</a>{% endif %}</td>
+      </tr>{% endfor %}</tbody></table></div>
+  </div>
+</div>
+
+{{ serie|json_script:"dataSerie" }}
+{{ categorias|json_script:"dataCat" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var serie = JSON.parse(document.getElementById("dataSerie").textContent);
+  var meta = {{ reglas.meta_ventas_mensual|unlocalize }};
+  new Chart(document.getElementById("chartSerie"), {
+    data: { labels: serie.map(function (s) { return s.mes; }), datasets: [
+      { type: "bar", label: "Ventas netas", data: serie.map(function (s) { return s.ventas; }), backgroundColor: "#7C3AED", borderRadius: 6, maxBarThickness: 46, yAxisID: "y", order: 2 },
+      { type: "line", label: "Meta de ventas", data: serie.map(function () { return meta; }), borderColor: "#F59E0B", borderDash: [6, 5], borderWidth: 2, pointRadius: 0, yAxisID: "y", order: 1 },
+      { type: "line", label: "Ocupación", data: serie.map(function (s) { return s.ocupacion; }), borderColor: "#EC4899", backgroundColor: "#EC4899", borderWidth: 2.5, tension: .35, pointRadius: 4, pointBackgroundColor: "#fff", pointBorderWidth: 2, yAxisID: "y2", order: 0 }
+    ] },
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return usd(v); } } },
+        y2: { position: "right", beginAtZero: true, max: 100, grid: { display: false }, ticks: { callback: function (v) { return v + "%"; } } },
+        x: { grid: { display: false } } },
+      plugins: { tooltip: { callbacks: { label: function (c) { return " " + c.dataset.label + ": " + (c.dataset.yAxisID === "y2" ? c.parsed.y.toFixed(1) + "%" : usd(c.parsed.y)); } } } } }
+  });
+  var cat = JSON.parse(document.getElementById("dataCat").textContent);
+  var colores = { "Concierto": "#7C3AED", "Deporte": "#059669", "Teatro": "#DC2626", "Festival": "#EC4899", "Stand-up": "#2563EB", "Cultural": "#0F766E" };
+  new Chart(document.getElementById("chartCat"), {
+    type: "doughnut",
+    data: { labels: cat.map(function (c) { return c.categoria; }), datasets: [{ data: cat.map(function (c) { return c.valor; }), backgroundColor: cat.map(function (c) { return colores[c.categoria]; }), borderWidth: 2, borderColor: "#fff", hoverOffset: 6 }] },
+    options: { maintainAspectRatio: false, cutout: "68%", plugins: { tooltip: { callbacks: { label: function (c) { return " " + c.label + ": " + usd(c.parsed); } } } } }
+  });
+  var total = cat.reduce(function (a, c) { return a + c.valor; }, 0) || 1;
+  document.getElementById("legendCat").innerHTML = cat.map(function (c) {
+    return '<span><i style="background:' + colores[c.categoria] + '"></i>' + c.categoria + " · " + (c.valor / total * 100).toFixed(0) + "%</span>";
+  }).join("");
+})();
+</script>
+{% endblock %}

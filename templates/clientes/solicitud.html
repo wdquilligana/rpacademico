@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Solicitud {{ s.codigo }}{% endblock %}
+{% block crumbs %}<i class="ti ti-headset"></i> <a href="{% url 'clientes:solicitudes' %}">Atención</a> <span>/</span> {{ s.codigo }}{% endblock %}
+{% block content %}
+<div class="card card-pad" style="margin-bottom:18px">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="mono muted">{{ s.codigo }}</span>{% estado s.estado %}<span class="pill {% if s.tipo == 'reembolso' %}blue{% endif %}">{{ tipo_nombre }}</span>{% estado s.prioridad %}</div>
+  <h1 style="margin-top:8px">{{ s.asunto }}</h1>
+  <div class="meta-row"><span><i class="ti ti-user"></i><a href="{% url 'clientes:detalle' cliente|id %}">{{ cliente.nombres }} {{ cliente.apellidos }}</a></span><span><i class="ti ti-mail"></i>{{ cliente.email }}</span><span><i class="ti ti-calendar"></i>{{ s.fecha|date:"d/m/Y H:i" }}</span></div>
+</div>
+<div class="grid g-main">
+  <div class="stack">
+    <div class="card"><div class="card-head"><div><h2>Conversación</h2></div></div>
+      <div class="card-body stack" style="gap:12px">{% for m in s.mensajes %}<div class="msg {% if m.cliente %}cli{% else %}yo{% endif %}"><div class="who">{{ m.autor }} · {{ m.fecha|date:"d/m/Y H:i" }}</div>{{ m.texto }}</div>{% endfor %}</div>
+      {% if abierta and puede %}
+      <form method="post" action="{% url 'clientes:responder' s|id %}" class="card-body" style="border-top:1px solid var(--border)">{% csrf_token %}
+        <textarea name="texto" placeholder="Escribe la respuesta para el cliente"></textarea>
+        <div class="actions mt" style="justify-content:flex-end">
+          <button class="btn btn-ghost" name="accion" value="rechazar" type="submit"><i class="ti ti-x"></i>Rechazar</button>
+          <button class="btn" name="accion" value="responder" type="submit"><i class="ti ti-send"></i>Responder</button>
+          <button class="btn btn-success" name="accion" value="resolver" type="submit"><i class="ti ti-check"></i>Responder y resolver</button>
+        </div></form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="stack">
+    {% if venta %}
+    <div class="card card-pad"><h3 style="margin-bottom:12px">Compra relacionada</h3>
+      <dl class="kv"><dt>Venta</dt><dd><a class="mono" href="{% url 'ventas:detalle' venta.codigo %}">{{ venta.codigo }}</a></dd><dt>Evento</dt><dd>{{ evento.nombre|truncatechars:28 }}</dd>
+        <dt>Fecha del evento</dt><dd>{{ evento.fecha|date:"d/m/Y H:i" }}</dd><dt>Entradas</dt><dd>{{ venta.cantidad }}</dd><dt>Total</dt><dd>{{ venta.total_c|dinero }}</dd><dt>Estado</dt><dd>{% estado venta.estado %}</dd></dl>
+      {% if s.tipo == 'reembolso' and abierta and puede and venta.estado == 'pagada' %}
+      <form method="post" action="{% url 'clientes:responder' s|id %}" data-confirm="Se reembolsarán {{ venta.total_c|dinero }}, se anularán {{ venta.cantidad }} tickets y los cupos volverán al evento. ¿Continuar?" class="mt">{% csrf_token %}
+        <button class="btn btn-primary btn-block" name="accion" value="reembolso" type="submit"><i class="ti ti-receipt-refund"></i>Aprobar reembolso</button></form>
+      <p class="small muted" style="margin-top:8px">Se valida la política: solo dentro de las {{ reglas.devolucion_horas_compra }} h siguientes a la compra (o evento cancelado) y sin tickets usados.</p>
+      {% endif %}
+    </div>{% endif %}
+    <div class="card card-pad"><h3 style="margin-bottom:12px">Tiempos</h3>
+      <dl class="kv"><dt>Recibida</dt><dd>{{ s.fecha|date:"d/m/Y H:i" }}</dd><dt>Primera respuesta</dt><dd>{{ s.fecha_primera_respuesta|date:"d/m/Y H:i"|default:"Pendiente" }}</dd><dt>Cierre</dt><dd>{{ s.fecha_cierre|date:"d/m/Y H:i"|default:"—" }}</dd></dl></div>
+  </div>
+</div>
+{% endblock %}

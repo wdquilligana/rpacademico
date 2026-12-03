@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Correos enviados{% endblock %}
+{% block crumbs %}<i class="ti ti-mail"></i> Auditoría <span>/</span> Correos enviados{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Correos enviados</h1><p>Cada correo que TicketDrams envía al cliente (tickets con QR, transferencias, devoluciones, soporte y recuperación de contraseña) queda guardado en la colección <span class="mono">correos</span> de MongoDB.</p></div>
+  <div class="actions"><span class="chip">{{ total|num }} correos</span>
+    <span class="chip" {% if smtp %}style="color:var(--success)"{% endif %}><i class="ti {% if smtp %}ti-send{% else %}ti-terminal-2{% endif %}"></i>{% if smtp %}Enviando por Gmail{% else %}Modo prueba: se muestran en la terminal{% endif %}</span></div></div>
+<div class="card">
+  <form class="filters" method="get">
+    <div class="input-icon"><i class="ti ti-search"></i><input type="search" name="q" value="{{ q }}" placeholder="Correo del cliente o asunto"></div>
+    <select name="tipo" onchange="this.form.submit()"><option value="">Todos los tipos</option>{% for k, t in tipos.items %}<option value="{{ k }}" {% if tipo == k %}selected{% endif %}>{{ t.0 }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">Filtrar</button>
+    {% if q or tipo %}<a class="btn btn-ghost" href="{% url 'ventas:correos' %}"><i class="ti ti-x"></i>Limpiar</a>{% endif %}
+  </form>
+  {% if correos %}<div class="table-wrap"><table class="table table-compact">
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Para</th><th>Asunto</th><th>Estado</th></tr></thead>
+    <tbody>{% for c in correos %}<tr data-href="{% url 'ventas:correo_ver' c|id %}">
+      <td class="text-2" style="white-space:nowrap">{{ c.fecha|date:"d/m/Y H:i" }}</td>
+      <td><span class="badge badge-{{ c.tipo_info.2 }}"><i class="ti {{ c.tipo_info.1 }}"></i> {{ c.tipo_info.0 }}</span></td>
+      <td>{{ c.para }}</td><td>{{ c.asunto|truncatechars:70 }}</td>
+      <td>{% if c.estado == 'enviado' %}<span class="badge badge-success">Enviado</span>{% else %}<span class="badge badge-danger" title="{{ c.error }}">Falló</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty"><i class="ti ti-mail-off"></i><h3>Sin correos todavía</h3><p>Haz una compra en la tienda y aparecerá aquí.</p></div>{% endif %}
+</div>
+{% endblock %}

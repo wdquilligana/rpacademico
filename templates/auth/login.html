@@ -1,0 +1,65 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso interno · TicketDrams</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'vendor/tabler/tabler-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=5">
+  <style>
+    body { margin: 0; min-height: 100vh; background: #0F0820; overflow-x: hidden; }
+    .mosaico { position: fixed; inset: -12% -8%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; transform: rotate(-8deg);
+      opacity: .38; filter: saturate(1.15); }
+    .mosaico div { aspect-ratio: 720/1008; border-radius: 14px; background-size: cover; background-position: center; }
+    .mosaico div:nth-child(even) { transform: translateY(60px); }
+    .velo { position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(15,8,32,.55) 0%, rgba(15,8,32,.92) 60%, #0F0820 100%); }
+    .velo::after { content: ""; position: absolute; width: 700px; height: 700px; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(124,58,237,.35), transparent 60%); }
+    .acceso { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; }
+    .tarjeta { width: 100%; max-width: 430px; background: #fff; border-radius: 22px; padding: 36px 34px 30px;
+      box-shadow: 0 40px 80px -24px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06); }
+    .tarjeta .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+    .tarjeta .logo .brand-mark { width: 46px; height: 46px; }
+    .tarjeta h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .tarjeta .sub { color: var(--text-2); margin: 6px 0 24px; font-size: 15.5px; }
+    .tarjeta input { height: 48px; font-size: 16.5px; }
+    .ver { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted);
+      cursor: pointer; padding: 6px; border-radius: 8px; font-size: 18px; }
+    .ver:hover { background: var(--blue-50); color: var(--blue-600); }
+    .input-icon .ver .ti { position: static; transform: none; color: inherit; }
+    .pie { margin-top: 22px; display: flex; gap: 18px; color: #A79CC9; font-size: 14.5px; }
+    .pie a { color: #E5DDF7; font-weight: 600; }
+  </style>
+</head>
+<body>
+  {% if afiches %}<div class="mosaico" aria-hidden="true">{% for a in afiches %}<div style="background-image:url('/media/{{ a }}/')"></div>{% endfor %}</div>{% endif %}
+  <div class="velo" aria-hidden="true"></div>
+  <main class="acceso">
+    <div class="tarjeta">
+      <div class="logo">{% include "partials/brand_mark.html" %}<div><div style="font-weight:800;font-size:19px;letter-spacing:-0.01em">TicketDrams</div><div class="small muted">Sistema de gestión</div></div></div>
+      <h1>Acceso interno</h1>
+      <p class="sub">Exclusivo para el equipo de TicketDrams y los organizadores de eventos con cuenta asignada.</p>
+      {% if error %}<div class="form-error"><i class="ti ti-alert-circle" style="font-size:18px"></i><span>{{ error }}</span></div>{% endif %}
+      <form method="post" class="stack" style="gap:16px" novalidate>
+        {% csrf_token %}
+        <div class="field"><label for="username">Usuario</label>
+          <div class="input-icon"><i class="ti ti-user"></i><input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus value="{{ request.POST.username }}"></div></div>
+        <div class="field"><label for="password">Contraseña</label>
+          <div class="input-icon" style="position:relative"><i class="ti ti-lock"></i><input type="password" id="password" name="password" autocomplete="current-password" required style="padding-right:44px">
+            <button type="button" class="ver" id="ver" aria-label="Mostrar contraseña"><i class="ti ti-eye"></i></button></div></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" style="height:50px;background:linear-gradient(135deg,#7C3AED,#EC4899);border:0">Ingresar <i class="ti ti-arrow-right"></i></button>
+      </form>
+      <div class="divider" style="margin:24px 0 16px"></div>
+      <p class="small muted" style="display:flex;gap:8px;align-items:flex-start"><i class="ti ti-shield-lock" style="font-size:17.5px;margin-top:1px"></i><span>¿Eres organizador y aún no tienes cuenta? El administrador de TicketDrams te la entrega cuando contratas el servicio.</span></p>
+    </div>
+    <div class="pie"><a href="/"><i class="ti ti-arrow-left"></i> Volver a la tienda</a><span>·</span><span>© 2026 TicketDrams S.A.</span></div>
+  </main>
+  <script>
+    document.getElementById("ver").addEventListener("click", function () {
+      var p = document.getElementById("password"), i = this.querySelector("i");
+      p.type = p.type === "password" ? "text" : "password"; i.className = p.type === "password" ? "ti ti-eye" : "ti ti-eye-off";
+    });
+  </script>
+</body>
+</html>

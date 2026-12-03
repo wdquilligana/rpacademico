@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Nueva solicitud{% endblock %}
+{% block crumbs %}<i class="ti ti-headset"></i> <a href="{% url 'clientes:solicitudes' %}">Atención</a> <span>/</span> Nueva solicitud{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Nueva solicitud</h1><p>Registra lo que el cliente pidió por teléfono, correo o redes sociales.</p></div></div>
+<div class="grid g-side">
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">
+      {% if form.non_field_errors %}<div class="form-error"><i class="ti ti-alert-circle" style="font-size:18px"></i><div>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
+      <div class="form-grid">
+        {% include "partials/field.html" with field=form.cliente full=True %}
+        {% include "partials/field.html" with field=form.tipo %}{% include "partials/field.html" with field=form.prioridad %}
+        {% include "partials/field.html" with field=form.venta full=True %}
+        {% include "partials/field.html" with field=form.asunto full=True %}{% include "partials/field.html" with field=form.detalle full=True %}
+      </div></div>
+    <div class="form-actions"><a class="btn btn-ghost" href="{% url 'clientes:solicitudes' %}">Cancelar</a>
+      <button class="btn btn-primary" type="submit"><i class="ti ti-send"></i>Registrar solicitud</button></div>
+  </form>
+  <div class="card card-pad"><h3 style="margin-bottom:12px">Términos: no hay reembolsos</h3>
+    <div class="rules">
+      <div class="rule ok"><span class="ic"><i class="ti ti-clock"></i></span><div><div class="t">Solo {{ reglas.devolucion_horas_compra }} horas después de la compra</div><div class="d">Pasado ese plazo la devolución se rechaza automáticamente.</div></div></div>
+      <div class="rule ok"><span class="ic"><i class="ti ti-ban"></i></span><div><div class="t">Evento cancelado</div><div class="d">Reembolso permitido en cualquier momento.</div></div></div>
+      <div class="rule ok"><span class="ic"><i class="ti ti-scan"></i></span><div><div class="t">Tickets sin usar</div><div class="d">Si alguna entrada ya ingresó al evento, no hay reembolso.</div></div></div>
+    </div></div>
+</div>
+{% endblock %}

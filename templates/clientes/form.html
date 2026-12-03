@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block crumbs %}<i class="ti ti-users"></i> <a href="{% url 'clientes:lista' %}">Clientes</a> <span>/</span> {{ titulo }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ titulo }}</h1><p>El correo es importante: ahí llegan los tickets con código QR.</p></div></div>
+<div class="grid g-side">
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">
+      {% if form.non_field_errors %}<div class="form-error"><i class="ti ti-alert-circle" style="font-size:18px"></i><div>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
+      <div class="form-grid">
+        {% include "partials/field.html" with field=form.cedula %}{% include "partials/field.html" with field=form.email %}
+        {% include "partials/field.html" with field=form.nombres %}{% include "partials/field.html" with field=form.apellidos %}
+        {% include "partials/field.html" with field=form.telefono %}{% include "partials/field.html" with field=form.ciudad %}
+      </div></div>
+    <div class="form-actions"><a class="btn btn-ghost" href="{% if cliente %}{% url 'clientes:detalle' cliente|id %}{% else %}{% url 'clientes:lista' %}{% endif %}">Cancelar</a>
+      <button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy"></i>Guardar</button></div>
+  </form>
+  <div class="callout"><i class="ti ti-bulb"></i><div>Prueba la <b>excepción</b>: la cédula <span class="mono">1712345678</span> tiene el dígito verificador incorrecto y el sistema la rechaza.</div></div>
+</div>
+{% endblock %}

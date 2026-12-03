@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Organizadores{% endblock %}
+{% block crumbs %}<i class="ti ti-building-community"></i> Personas <span>/</span> Organizadores{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Organizadores</h1><p>Productoras que venden sus eventos con TicketDrams. Solo el administrador crea sus cuentas; al terminar el evento se desactivan hasta una próxima contratación.</p></div>
+  <div class="actions"><span class="chip">{{ activos }} activas de {{ orgs|length }}</span><a class="btn btn-primary" href="{% url 'organizadores:nuevo' %}"><i class="ti ti-user-plus"></i>Crear cuenta de organizador</a></div></div>
+<div class="card">
+  {% if orgs %}<div class="table-wrap"><table class="table">
+    <thead><tr><th>Organizador</th><th>Usuario</th><th class="num">Eventos</th><th>Próximo evento</th><th class="num">Entradas vendidas</th><th class="num">Por liquidar</th><th>Estado</th></tr></thead>
+    <tbody>{% for o in orgs %}<tr data-href="{% url 'organizadores:detalle' o|id %}" {% if not o.activo %}style="opacity:.65"{% endif %}>
+      <td><div class="who"><div class="avatar">{{ o.empresa|iniciales }}</div><div><b>{{ o.empresa }}</b><span>{{ o.nombre }}{% if o.telefono %} · {{ o.telefono }}{% endif %}</span></div></div></td>
+      <td class="mono">{{ o.username }}</td><td class="num">{{ o.n_eventos }}</td>
+      <td class="small">{% if o.proximo %}{{ o.proximo.nombre|truncatechars:28 }}<div class="muted">{{ o.proximo.fecha|date:"d/m/Y" }}</div>{% else %}<span class="muted">Sin eventos próximos</span>{% endif %}</td>
+      <td class="num">{{ o.entradas|num }}</td><td class="num strong">{{ o.liquidar_c|dinero }}</td>
+      <td>{% if o.activo %}<span class="badge badge-success">Activa</span>{% if o.sugerir_desactivar %}<div class="small" style="color:var(--warning);margin-top:3px">Evento terminado: desactivar</div>{% endif %}{% else %}<span class="badge badge-neutral">Desactivada</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty"><i class="ti ti-building-community"></i><h3>Aún no hay organizadores</h3><p>Crea la primera cuenta para asignarle eventos.</p></div>{% endif %}
+</div>
+{% endblock %}

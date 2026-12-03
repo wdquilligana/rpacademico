@@ -1,0 +1,16 @@
+{% extends "tienda/base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+<div class="auth-box"><div class="card">
+  <h1 style="font-size:26px;font-weight:850">Inicia sesión</h1>
+  <p class="text-2" style="margin:6px 0 20px">Para comprar y ver tus entradas.</p>
+  {% if error %}<div class="form-error"><i class="ti ti-alert-circle" style="font-size:18px"></i><span>{{ error }}</span></div>{% endif %}
+  <form method="post" class="stack" style="gap:14px">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <div class="field"><label for="i">Correo o cédula</label><div class="input-icon"><i class="ti ti-mail"></i><input id="i" type="text" name="identificador" required autocomplete="username" value="{{ request.POST.identificador }}" placeholder="nombre@correo.com"></div></div>
+    <div class="field"><label for="p" style="display:flex;justify-content:space-between">Contraseña <a href="{% url 'tienda:recuperar' %}" style="font-weight:600">¿Olvidaste tu contraseña?</a></label><div class="input-icon"><i class="ti ti-lock"></i><input id="p" type="password" name="password" required autocomplete="current-password" placeholder="••••••••"></div></div>
+    <button class="btn btn-pink btn-lg btn-block" type="submit">Ingresar <i class="ti ti-arrow-right"></i></button>
+  </form>
+  <div class="divider" style="margin:22px 0"></div>
+  <p class="text-2" style="text-align:center">¿No tienes cuenta? <a class="strong" href="{% url 'tienda:registro' %}?next={{ next|urlencode }}">Regístrate gratis</a></p>
+</div></div>
+{% endblock %}

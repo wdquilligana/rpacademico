@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}{{ c.asunto }}{% endblock %}
+{% block crumbs %}<i class="ti ti-mail"></i> <a href="{% url 'ventas:correos' %}">Correos enviados</a> <span>/</span> Vista previa{% endblock %}
+{% block content %}
+<div class="card" style="max-width:820px;margin:0 auto">
+  <div class="card-body" style="border-bottom:1px solid var(--border)">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge badge-{{ c.tipo_info.2 }}"><i class="ti {{ c.tipo_info.1 }}"></i> {{ c.tipo_info.0 }}</span>{% if c.estado == 'enviado' %}<span class="badge badge-success">Enviado</span>{% else %}<span class="badge badge-danger">Falló: {{ c.error }}</span>{% endif %}</div>
+    <h1 style="font-size:20px;margin-top:10px">{{ c.asunto }}</h1>
+    <div class="meta-row"><span><i class="ti ti-user"></i>Para: {{ c.para }}</span><span><i class="ti ti-calendar"></i>{{ c.fecha|date:"d/m/Y H:i" }}</span><span><i class="ti ti-server"></i>{{ c.backend }}</span></div></div>
+  <iframe class="mail-frame" srcdoc="{{ c.html|force_escape }}" sandbox title="Vista previa del correo"></iframe>
+</div>
+{% endblock %}

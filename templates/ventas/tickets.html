@@ -1,0 +1,13 @@
+{% load static erp %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets {{ venta.codigo }} · TicketDrams</title>
+<link rel="icon" href="{% static 'img/favicon.svg' %}">
+<link rel="stylesheet" href="{% static 'vendor/tabler/tabler-icons.min.css' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}?v=5"></head>
+<body style="background:#F6F5FA">
+<div style="max-width:820px;margin:0 auto;padding:28px 20px">
+  <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+    <div class="brand" style="padding:0;color:var(--text)">{% include "partials/brand_mark.html" %}<div><div class="brand-name">TicketDrams</div><div class="small muted">Compra {{ venta.codigo }} · {{ cliente.nombres }} {{ cliente.apellidos }}</div></div></div>
+    <button class="btn btn-primary" onclick="window.print()"><i class="ti ti-printer"></i>Imprimir</button></div>
+  <div class="stack" style="gap:16px">{% for t in tickets %}{% include "ventas/_ticket.html" %}{% endfor %}</div>
+  <p class="small muted" style="text-align:center;margin-top:20px">Cada código QR permite un solo ingreso. No compartas tus tickets en redes sociales.</p>
+</div></body></html>

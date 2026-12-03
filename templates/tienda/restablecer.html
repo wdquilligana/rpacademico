@@ -1,0 +1,21 @@
+{% extends "tienda/base.html" %}
+{% block title %}Nueva contraseña{% endblock %}
+{% block content %}
+<div class="auth-box"><div class="card">
+  {% if valido %}
+  <h1 style="font-size:24px;font-weight:850">Crea tu nueva contraseña</h1>
+  <p class="text-2" style="margin:6px 0 20px">Hola {{ nombre }}, elige una contraseña de al menos 8 caracteres.</p>
+  {% if errores.general %}<div class="form-error"><i class="ti ti-alert-circle"></i><span>{{ errores.general }}</span></div>{% endif %}
+  <form method="post" class="stack" style="gap:14px">{% csrf_token %}
+    <div class="field {% if errores.password %}has-error{% endif %}"><label for="p">Nueva contraseña</label><div class="input-icon"><i class="ti ti-lock"></i><input id="p" type="password" name="password" required minlength="8" autocomplete="new-password"></div>{% if errores.password %}<div class="err">{{ errores.password }}</div>{% endif %}</div>
+    <div class="field {% if errores.confirmacion %}has-error{% endif %}"><label for="c">Repite la contraseña</label><div class="input-icon"><i class="ti ti-lock-check"></i><input id="c" type="password" name="confirmacion" required autocomplete="new-password"></div>{% if errores.confirmacion %}<div class="err">{{ errores.confirmacion }}</div>{% endif %}</div>
+    <button class="btn btn-pink btn-lg btn-block" type="submit">Guardar y entrar <i class="ti ti-arrow-right"></i></button>
+  </form>
+  {% else %}
+  <div class="kpi-icon tone-amber" style="width:56px;height:56px;font-size:28px;border-radius:50%"><i class="ti ti-link-off"></i></div>
+  <h1 style="font-size:24px;font-weight:850;margin-top:14px">El enlace venció</h1>
+  <p class="text-2" style="margin:8px 0 20px">Por seguridad, los enlaces para restablecer la contraseña duran 1 hora y se usan una sola vez.</p>
+  <a class="btn btn-pink btn-block" href="{% url 'tienda:recuperar' %}">Pedir un enlace nuevo</a>
+  {% endif %}
+</div></div>
+{% endblock %}

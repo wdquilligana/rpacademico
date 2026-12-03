@@ -1,0 +1,59 @@
+{% extends "tienda/base.html" %}{% load erp %}
+{% block title %}Pago · {{ evento.nombre }}{% endblock %}
+{% block content %}
+<div class="shop-wrap" style="padding-top:28px">
+  <a href="{% url 'tienda:evento' evento.codigo %}" class="small"><i class="ti ti-arrow-left"></i> Cambiar entradas</a>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 20px;flex-wrap:wrap;gap:10px"><h1 style="font-size:28px;font-weight:800">Datos y pago</h1>
+    <div class="steps-mini"><span>1 Entradas</span>›<span class="on">2 Datos y pago</span>›<span>3 Tickets</span></div></div>
+  <form method="post" novalidate>{% csrf_token %}
+    <input type="hidden" name="paso" value="pagar">
+    {% for codigo, n in items.items %}<input type="hidden" name="cant_{{ codigo }}" value="{{ n }}">{% endfor %}
+    <div class="grid g-side">
+      <div class="stack">
+        {% if errores.pago %}<div class="form-error" style="margin:0"><i class="ti ti-credit-card-off" style="font-size:20px"></i><div><b>No se pudo completar el pago.</b> {{ errores.pago }} Tus entradas siguen disponibles: revisa los datos e intenta de nuevo.</div></div>{% endif %}
+        <div class="card"><div class="card-head"><div><h2>Tus datos</h2><p>Los tickets llegarán a tu correo y quedarán a tu nombre</p></div></div>
+          <div class="card-body form-grid">
+            <div class="field {% if errores.cedula %}has-error{% endif %}"><label>Cédula</label><input type="text" name="cedula" maxlength="10" inputmode="numeric" value="{{ v.cedula }}" placeholder="1712345675">{% if errores.cedula %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.cedula }}</div>{% endif %}</div>
+            <div class="field {% if errores.email %}has-error{% endif %}"><label>Correo electrónico</label><input type="email" name="email" value="{{ v.email }}" placeholder="nombre@correo.com">{% if errores.email %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.email }}</div>{% endif %}</div>
+            <div class="field {% if errores.nombres %}has-error{% endif %}"><label>Nombres</label><input type="text" name="nombres" value="{{ v.nombres }}">{% if errores.nombres %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.nombres }}</div>{% endif %}</div>
+            <div class="field {% if errores.apellidos %}has-error{% endif %}"><label>Apellidos</label><input type="text" name="apellidos" value="{{ v.apellidos }}">{% if errores.apellidos %}<div class="err"><i class="ti ti-alert-circle"></i>{{ errores.apellidos }}</div>{% endif %}</div>
+            <div class="field full"><label>Celular <span class="muted" style="font-weight:400">(opcional)</span></label><input type="text" name="telefono" value="{{ v.telefono }}" placeholder="0991234567"></div>
+          </div></div>
+        <div class="card"><div class="card-head"><div><h2>Pago</h2><p>Pago protegido. No guardamos el número completo de tu tarjeta.</p></div><span style="display:flex;gap:6px;font-size:22px;color:var(--muted)"><i class="ti ti-brand-visa"></i><i class="ti ti-brand-mastercard"></i></span></div>
+          <div class="card-body">
+            <div class="pay-methods" style="grid-template-columns:1fr 1fr">
+              <label><input type="radio" name="metodo" value="tarjeta" {% if v.metodo != 'transferencia' %}checked{% endif %}><i class="ti ti-credit-card"></i>Tarjeta de crédito o débito</label>
+              <label><input type="radio" name="metodo" value="transferencia" {% if v.metodo == 'transferencia' %}checked{% endif %}><i class="ti ti-building-bank"></i>Transferencia bancaria</label></div>
+            <div class="form-grid mt" data-m="tarjeta">
+              <div class="field full"><label>Número de tarjeta</label><div class="input-icon"><i class="ti ti-credit-card"></i><input type="text" name="tarjeta_numero" inputmode="numeric" placeholder="4111 1111 1111 1111" value="{{ v.tarjeta_numero }}" autocomplete="cc-number"></div></div>
+              <div class="field"><label>Vencimiento</label><input type="text" name="tarjeta_vence" placeholder="MM/AA" value="{{ v.tarjeta_vence }}" autocomplete="cc-exp"></div>
+              <div class="field"><label>CVV</label><input type="password" name="tarjeta_cvv" placeholder="123" maxlength="4" autocomplete="cc-csc"></div></div>
+            <div class="form-grid mt" data-m="transferencia" style="display:none">
+              <div class="field full"><div class="callout" style="font-size:13px"><i class="ti ti-building-bank"></i><div>Transfiere a <b>TicketDrams S.A.</b> · Cuenta corriente 2200 4587 13 · RUC 1793245678001 y escribe el número de comprobante.</div></div></div>
+              <div class="field full"><label>N.º de comprobante</label><input type="text" name="referencia" value="{{ v.referencia }}" placeholder="00123456"></div></div>
+            <label class="mt" style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text-2)"><input type="checkbox" name="acepto" {% if v.acepto %}checked{% endif %} style="margin-top:3px;accent-color:var(--blue)">Acepto los términos de compra: las entradas son personales, máximo {{ reglas.max_entradas_cliente }} por persona y evento, y el reembolso aplica hasta {{ reglas.reembolso_horas_min }} h antes del evento.</label>
+            {% if errores.acepto %}<div class="err small" style="color:var(--danger);margin-top:4px">{{ errores.acepto }}</div>{% endif %}
+          </div></div>
+      </div>
+      <div class="stack">
+        <div class="card" style="position:sticky;top:84px;overflow:hidden">
+          <div class="poster {{ evento.categoria|cat_clase }}" style="border-radius:0;padding:16px 20px"><b>{{ evento.nombre }}</b><div class="small" style="opacity:.92">{{ evento.recinto }} · {{ evento.fecha|date:"d/m/Y H:i" }}</div></div>
+          <div class="card-body"><div class="total-box">{% for l in cot.lineas %}<div><span class="text-2">{{ l.cantidad }} × {{ l.nombre }}</span><b>{{ l.importe_c|dinero }}</b></div>{% endfor %}
+            <div><span class="text-2">Cargo por servicio ({{ reglas.cargo_servicio_pct }}%)</span><b>{{ cot.cargo_c|dinero }}</b></div>
+            <div class="tot"><span>Total</span><span>{{ cot.total_c|dinero }}</span></div></div>
+            <button class="btn btn-lg btn-block btn-pink mt" type="submit"><i class="ti ti-lock"></i>Pagar {{ cot.total_c|dinero }}</button>
+            <div class="callout mt" style="font-size:12px"><i class="ti ti-flask"></i><div>Modo demostración: la tarjeta <span class="mono">4111 1111 1111 1111</span> se aprueba y la <span class="mono">4000 0000 0000 0002</span> se rechaza.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll("input[name=metodo]").forEach(function (r) { r.addEventListener("change", s); });
+function s() { var v = document.querySelector("input[name=metodo]:checked").value;
+  document.querySelectorAll("[data-m]").forEach(function (d) { d.style.display = d.dataset.m === v ? "grid" : "none"; }); }
+s();
+</script>
+{% endblock %}

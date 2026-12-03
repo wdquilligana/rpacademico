@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block title %}Mis eventos{% endblock %}
+{% block crumbs %}<i class="ti ti-calendar-star"></i> Portal del organizador <span>/</span> Mis eventos{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hola, {{ yo.nombre|primero }} 👋</h1><p>{{ yo.empresa }} · Así van las ventas de tus eventos con TicketDrams, en tiempo real.</p></div>
+  <div class="actions"><a class="btn btn-primary" href="/organizador/acceso/"><i class="ti ti-scan"></i>Control de acceso</a></div></div>
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-label">Entradas vendidas</span><span class="kpi-icon tone-blue"><i class="ti ti-ticket"></i></span></div><span class="kpi-value">{{ entradas|num }}</span><span class="kpi-foot">En todos tus eventos</span></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-label">Monto por liquidar</span><span class="kpi-icon tone-green"><i class="ti ti-cash"></i></span></div><span class="kpi-value">{{ liquidar_c|dinero }}</span><span class="kpi-foot">Valor de tus entradas vendidas</span></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-label">Compras</span><span class="kpi-icon tone-navy"><i class="ti ti-receipt"></i></span></div><span class="kpi-value">{{ compras|num }}</span></div>
+  <div class="card kpi"><div class="kpi-top"><span class="kpi-label">Eventos en venta</span><span class="kpi-icon tone-gold"><i class="ti ti-calendar-event"></i></span></div><span class="kpi-value">{{ activos|length }}</span><span class="kpi-foot">de {{ eventos|length }} eventos</span></div>
+</div>
+{% if eventos %}<div class="ev-grid">{% for e in eventos %}
+  <a class="card ev-card" href="{% url 'portal_evento' e|id %}">
+    <div class="poster {{ e.categoria|cat_clase }}" {% if e.imagen_id %}style="background:#160F2E url('/media/{{ e.imagen_id }}/') center 30%/cover"{% endif %}>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="date-chip"><b>{{ e.fecha|date:"d" }}</b><span>{{ e.fecha|date:"M" }}</span></span>{% estado e.estado_visible %}</div></div>
+    <div class="body"><div class="t">{{ e.nombre }}</div><div class="meta"><span><i class="ti ti-map-pin"></i>{{ e.recinto }}</span><span><i class="ti ti-clock"></i>{{ e.fecha|date:"D d/m/Y · H:i" }}</span></div>
+      <div><div class="cap-bar"><span style="width:{{ e.ocupacion|unlocalize }}%"></span></div><div class="small muted" style="margin-top:4px">{{ e.vendidas_total|num }} de {{ e.aforo_total|num }} vendidas · {{ e.ocupacion|pct:0 }}</div></div>
+      <div class="foot"><span class="small muted">Por liquidar</span><span class="strong" style="font-size:17.5px">{{ e.stats.liquidar_c|dinero }}</span></div></div>
+  </a>{% endfor %}</div>
+{% else %}<div class="card"><div class="empty"><i class="ti ti-calendar-off"></i><h3>Aún no tienes eventos asignados</h3><p>El administrador de TicketDrams creará tu evento y aparecerá aquí.</p></div></div>{% endif %}
+{% endblock %}

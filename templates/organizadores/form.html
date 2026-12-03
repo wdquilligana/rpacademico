@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block crumbs %}<i class="ti ti-building-community"></i> <a href="{% url 'organizadores:lista' %}">Organizadores</a> <span>/</span> {{ titulo }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ titulo }}</h1><p>El organizador ingresará en /login/ con este usuario y verá solo su portal: sus eventos, sus ventas y el control de acceso.</p></div></div>
+<div class="grid g-side">
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-body">{% if form.non_field_errors %}<div class="form-error"><i class="ti ti-alert-circle" style="font-size:18px"></i><div>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
+      <div class="form-grid">
+        {% include "partials/field.html" with field=form.empresa %}{% include "partials/field.html" with field=form.nombre %}
+        {% include "partials/field.html" with field=form.username %}{% include "partials/field.html" with field=form.password %}
+        {% include "partials/field.html" with field=form.email %}{% include "partials/field.html" with field=form.telefono %}
+        {% include "partials/field.html" with field=form.ruc %}
+      </div></div>
+    <div class="form-actions"><a class="btn btn-ghost" href="{% url 'organizadores:lista' %}">Cancelar</a><button class="btn btn-primary" type="submit"><i class="ti ti-user-plus"></i>Crear cuenta</button></div>
+  </form>
+  <div class="card card-pad"><h3 style="margin-bottom:12px">Qué puede hacer el organizador</h3>
+    <div class="rules">
+      <div class="rule ok"><span class="ic"><i class="ti ti-chart-bar"></i></span><div><div class="t">Ver sus ventas en tiempo real</div><div class="d">Entradas por localidad, ocupación y monto a liquidar.</div></div></div>
+      <div class="rule ok"><span class="ic"><i class="ti ti-scan"></i></span><div><div class="t">Validar el ingreso</div><div class="d">Solo los tickets de sus propios eventos.</div></div></div>
+      <div class="rule no"><span class="ic"><i class="ti ti-x"></i></span><div><div class="t">No puede ver el resto del ERP</div><div class="d">Ni clientes, ni otros eventos, ni la configuración.</div></div></div>
+    </div></div>
+</div>
+{% endblock %}

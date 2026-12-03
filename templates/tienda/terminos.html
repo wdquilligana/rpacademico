@@ -1,0 +1,30 @@
+{% extends "tienda/base.html" %}
+{% block title %}Términos y condiciones{% endblock %}
+{% block content %}
+<div class="sh-wrap" style="padding-top:36px;max-width:860px">
+  <div class="card card-pad terms" style="padding:36px">
+    <h1 style="font-size:30px;font-weight:850">Términos y condiciones de compra</h1>
+    <p class="muted" style="margin-top:6px">Vigentes desde el 1 de diciembre de 2026 · TicketDrams S.A.</p>
+    <h2>1. Objeto</h2>
+    <p>TicketDrams S.A. vende entradas en nombre de los organizadores de cada evento. El organizador es el responsable de realizar el evento; TicketDrams es responsable de la venta, el cobro y la emisión de los tickets.</p>
+    <h2>2. Cuenta del cliente</h2>
+    <ul><li>Para comprar es obligatorio tener una cuenta con cédula, correo y contraseña.</li><li>Los datos deben ser reales: las entradas se emiten a nombre del titular de la cuenta.</li><li>El cliente es responsable de mantener su contraseña en reserva.</li></ul>
+    <h2>3. Compra y pago</h2>
+    <ul><li>Cada persona puede comprar máximo {{ reglas.max_entradas_cliente }} entradas para cada evento (sumando todas sus compras), para evitar la reventa.</li>
+      <li>Al valor de las entradas se suma un cargo por servicio del {{ reglas.cargo_servicio_pct }}%.</li>
+      <li>La compra solo se confirma cuando el pago se aprueba. Si el pago es rechazado no se cobra nada y las entradas vuelven a estar disponibles.</li>
+      <li>La venta en línea se cierra {{ reglas.cierre_venta_horas }} horas antes del inicio del evento.</li></ul>
+    <h2>4. No hay reembolsos</h2>
+    <p><b>Las entradas no son reembolsables.</b> Únicamente se acepta la devolución cuando:</p>
+    <ul><li>el cliente la solicita desde <b>Mis entradas</b> dentro de las <b>{{ reglas.devolucion_horas_compra }} horas siguientes a la compra</b>, siempre que el evento no haya empezado y ningún ticket se haya usado; o</li>
+      <li>el organizador cancela el evento. En ese caso se devuelve el valor total.</li></ul>
+    <p>Pasado el plazo de {{ reglas.devolucion_horas_compra }} horas, cualquier solicitud de devolución será rechazada. No se aceptan cambios de fecha ni de localidad.</p>
+    <h2>5. Tickets e ingreso</h2>
+    <ul><li>Cada ticket tiene un código QR único que permite <b>un solo ingreso</b>. Una copia de un QR ya usado será rechazada en la puerta.</li><li>El control de acceso abre {{ reglas.checkin_ventana_horas }} horas antes del evento.</li><li>No compartas tu QR en redes sociales.</li></ul>
+    <h2>6. Datos personales</h2>
+    <p>Tus datos se usan solo para gestionar tus compras, emitir tus tickets y atender tus solicitudes, conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador. No guardamos el número completo de tu tarjeta.</p>
+    <h2>7. Atención al cliente</h2>
+    <p>Puedes escribirnos desde <a href="{% url 'tienda:ayuda' %}">Ayuda y soporte</a> o a soporte@ticketdrams.ec. Respondemos en menos de 24 horas.</p>
+  </div>
+</div>
+{% endblock %}

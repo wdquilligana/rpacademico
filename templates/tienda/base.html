@@ -1,0 +1,40 @@
+{% load static erp %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Entradas para conciertos, teatro y deportes en Ecuador{% endblock %} · TicketDrams</title>
+<meta name="description" content="Compra entradas online para conciertos, teatro, deportes y festivales en todo Ecuador. Ticket con código QR al instante.">
+<link rel="icon" href="{% static 'img/favicon.svg' %}">
+<link rel="stylesheet" href="{% static 'vendor/tabler/tabler-icons.min.css' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}?v=5"></head>
+<body class="shop">
+<div class="sh-top"><div class="in">
+  {% if cliente %}<span>Hola, <b style="color:#fff">{{ cliente.nombres|primero }}</b></span><a href="{% url 'tienda:mis_entradas' %}">MIS ENTRADAS</a><a href="{% url 'tienda:salir' %}">CERRAR SESIÓN</a>
+  {% else %}<a class="hl" href="{% url 'tienda:ingresar' %}?next={{ request.get_full_path|urlencode }}">INICIAR SESIÓN</a><span>|</span><a href="{% url 'tienda:registro' %}">REGISTRARME</a>{% endif %}
+  <span>|</span><a href="{% url 'tienda:terminos' %}">TÉRMINOS</a>
+</div></div>
+<header class="sh-head"><div class="in">
+  <a href="{% url 'tienda:inicio' %}" class="brand" style="padding:0;color:#fff">{% include "partials/brand_mark.html" %}<span class="brand-name" style="font-size:22px;letter-spacing:-0.02em">TicketDrams</span></a>
+  <nav>
+    <a href="{% url 'tienda:inicio' %}?categoria=Concierto#cartelera" class="{% if categoria == 'Concierto' %}on{% endif %}">Conciertos</a>
+    <a href="{% url 'tienda:inicio' %}?categoria=Teatro#cartelera" class="{% if categoria == 'Teatro' %}on{% endif %}">Teatro</a>
+    <a href="{% url 'tienda:inicio' %}?categoria=Deporte#cartelera" class="{% if categoria == 'Deporte' %}on{% endif %}">Deportes</a>
+    <a href="{% url 'tienda:inicio' %}?categoria=Festival#cartelera" class="{% if categoria == 'Festival' %}on{% endif %}">Festivales</a>
+    <a href="{% url 'tienda:inicio' %}?categoria=Stand-up#cartelera" class="{% if categoria == 'Stand-up' %}on{% endif %}">Stand-up</a>
+  </nav>
+  {% if cliente %}
+  <details class="acct"><summary><span class="avatar">{{ cliente.nombres|add:" "|add:cliente.apellidos|iniciales }}</span><i class="ti ti-chevron-down"></i></summary>
+    <div class="menu"><a href="{% url 'tienda:mis_entradas' %}"><i class="ti ti-ticket"></i>Mis entradas</a><a href="{% url 'tienda:ayuda' %}"><i class="ti ti-headset"></i>Ayuda y soporte</a>
+      <a href="{% url 'tienda:salir' %}"><i class="ti ti-logout"></i>Cerrar sesión</a></div></details>
+  {% else %}
+  <a class="btn btn-sm btn-pink" href="{% url 'tienda:ingresar' %}?next={{ request.get_full_path|urlencode }}"><i class="ti ti-user"></i>Ingresar</a>
+  {% endif %}
+</div></header>
+{% block content %}{% endblock %}
+<footer class="shop-foot"><div class="sh-wrap" style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px">
+  <div><div class="brand" style="padding:0 0 10px;color:#fff">{% include "partials/brand_mark.html" %}<span class="brand-name">TicketDrams S.A.</span></div>
+    Venta de entradas online para eventos culturales, deportivos y de entretenimiento. Un servicio económico para pequeños emprendedores.</div>
+  <div><b style="color:#fff">Clientes</b><div style="display:grid;gap:6px;margin-top:10px"><a style="color:#CFC6E8" href="{% url 'tienda:mis_entradas' %}">Mis entradas</a><a style="color:#CFC6E8" href="{% url 'tienda:ayuda' %}">Ayuda y soporte</a><a style="color:#CFC6E8" href="{% url 'tienda:terminos' %}">Términos y condiciones</a></div></div>
+  <div><b style="color:#fff">Organizadores</b><div style="display:grid;gap:6px;margin-top:10px"><span>¿Quieres vender tu evento con nosotros? Escríbenos a ventas@ticketdrams.ec</span><a style="color:#CFC6E8" href="/login/"><i class="ti ti-lock"></i> Acceso de organizadores y administración</a></div></div>
+</div><div class="sh-wrap" style="margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);font-size:13px">© 2026 TicketDrams S.A. · Quito, Ecuador · Pagos protegidos · Tickets con QR único</div></footer>
+<div class="toasts" aria-live="polite">{% for m in messages %}<div class="toast toast-{{ m.tags }}"><i class="ti {% if m.tags == 'error' %}ti-alert-triangle{% elif m.tags == 'info' %}ti-info-circle{% else %}ti-circle-check{% endif %}"></i><div><div class="toast-msg" style="margin:0;color:var(--text)">{{ m }}</div></div><button class="toast-close" aria-label="Cerrar"><i class="ti ti-x"></i></button></div>{% endfor %}</div>
+<script src="{% static 'js/app.js' %}?v=5"></script>
+{% block scripts %}{% endblock %}
+</body></html>

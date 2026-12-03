@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block title %}Control de acceso{% endblock %}
+{% block crumbs %}<i class="ti ti-scan"></i> {% if portal %}Portal del organizador{% else %}Operación{% endif %} <span>/</span> Control de acceso{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Control de acceso</h1><p>{% if portal %}Solo se validan tickets de tus eventos. {% endif %}Escanea el QR o escribe el código del ticket. Cada ticket permite un solo ingreso. El acceso abre {{ reglas.checkin_ventana_horas }} horas antes del inicio.</p></div></div>
+<div class="grid g-side">
+  <div class="stack">
+    <form method="post" class="card card-pad">{% csrf_token %}
+      <label for="codigo" class="strong" style="display:block;margin-bottom:8px">Código del ticket</label>
+      <div style="display:flex;gap:10px"><div class="input-icon" style="flex:1"><i class="ti ti-qrcode"></i>
+        <input type="text" id="codigo" name="codigo" placeholder="TD-XXXX-XXXX" autofocus autocomplete="off" style="height:52px;font-size:18px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase"></div>
+        <button class="btn btn-primary btn-lg" type="submit" style="height:52px"><i class="ti ti-scan"></i>Validar</button></div>
+      <p class="small muted" style="margin-top:8px">Con un lector de QR conectado por USB, el código se escribe solo y se valida al presionar Enter.</p>
+    </form>
+    {% if resultado %}
+      <div class="scan-overlay {% if resultado.ok %}ok{% else %}no{% endif %}" id="scan-overlay" role="alertdialog" aria-live="assertive">
+        <div class="scan-modal"><i class="ti {% if resultado.ok %}ti-circle-check{% elif resultado.resultado == 'fuera_de_horario' %}ti-clock-x{% else %}ti-hand-stop{% endif %}"></i>
+          <h2>{% if resultado.ok %}Ingreso permitido{% elif resultado.resultado == 'usado' %}Ticket ya usado{% elif resultado.resultado == 'anulado' %}Ticket anulado{% elif resultado.resultado == 'fuera_de_horario' %}Fuera de horario{% else %}Ticket no válido{% endif %}</h2>
+          {% if resultado.ok %}<p class="mono" style="font-size:22px;font-weight:800">{{ resultado.ticket.codigo }}</p>
+          <p>{{ resultado.ticket.localidad_nombre }}{% if resultado.ticket.asiento_txt %} · <b>{{ resultado.ticket.asiento_txt }}</b>{% endif %}</p>
+          <p style="opacity:.85">{{ resultado.evento.nombre }}</p>{% else %}<p>{{ resultado.mensaje }}</p>{% endif %}
+          <button type="button" class="btn btn-lg" id="scan-ok">Siguiente <i class="ti ti-arrow-right"></i></button></div></div>
+      {% if resultado.ok %}
+      <div class="scan-result ok"><i class="ti ti-circle-check big"></i><div><h2>Ingreso permitido</h2>
+        <div style="font-size:16.5px;margin-top:4px"><b class="mono">{{ resultado.ticket.codigo }}</b> · {{ resultado.ticket.localidad_nombre }}{% if resultado.ticket.asiento_txt %} · {{ resultado.ticket.asiento_txt }}{% endif %}</div>
+        <div style="opacity:.9">{{ resultado.evento.nombre }} · registrado a las {{ resultado.ticket.fecha_uso|date:"H:i" }}</div></div></div>
+      {% else %}
+      <div class="scan-result no"><i class="ti {% if resultado.resultado == 'fuera_de_horario' %}ti-clock-x{% else %}ti-hand-stop{% endif %} big"></i><div><h2>{% if resultado.resultado == 'usado' %}Ticket ya usado{% elif resultado.resultado == 'anulado' %}Ticket anulado{% elif resultado.resultado == 'fuera_de_horario' %}Fuera de horario{% else %}Ticket no válido{% endif %}</h2>
+        <div style="font-size:16.5px;margin-top:4px">{{ resultado.mensaje }}</div></div></div>
+      {% endif %}
+    {% endif %}
+    <div class="card"><div class="card-head"><div><h2>Últimas validaciones</h2><p>Los intentos rechazados también quedan registrados</p></div></div>
+      {% if recientes %}<div class="table-wrap"><table class="table table-compact"><thead><tr><th>Hora</th><th>Evento</th><th>Detalle</th><th>Resultado</th></tr></thead><tbody>
+      {% for r in recientes %}<tr {% if r.estado == 'rechazada' %}class="is-late"{% endif %}><td class="text-2" style="white-space:nowrap">{{ r.fecha|date:"d/m H:i" }}</td><td>{{ r.evento_nombre|truncatechars:28 }}</td>
+        <td class="small text-2">{% if r.error %}{{ r.error }}{% else %}{{ r.descripcion }}{% endif %}</td><td>{% if r.estado == 'aplicada' %}<span class="badge badge-success">Ingresó</span>{% else %}<span class="badge badge-danger">Rechazado</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<div class="empty"><i class="ti ti-scan"></i><h3>Sin validaciones</h3></div>{% endif %}</div>
+  </div>
+  <div class="stack">
+    <div class="card card-pad"><h3 style="margin-bottom:12px">Eventos de hoy</h3>
+      {% for e in eventos_hoy %}<div class="poster {{ e.categoria|cat_clase }}" style="padding:16px;margin-bottom:12px"><b>{{ e.nombre }}</b><div class="small" style="opacity:.92">{{ e.recinto }} · {{ e.fecha|date:"H:i" }}</div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:14.5px"><span>Ingresaron</span><b>{{ e.ingresados|num }} / {{ e.vendidas_total|num }}</b></div>
+        <div class="cap-bar" style="background:rgba(255,255,255,.3);margin-top:6px"><span style="width:{{ e.ingresados|por_ciento:e.vendidas_total|unlocalize }}%;background:#fff"></span></div></div>
+      {% empty %}<p class="small text-2">No hay eventos programados para hoy.</p>{% endfor %}</div>
+    <div class="callout"><i class="ti ti-shield-check"></i><div>El sistema detecta <b>tickets copiados</b>: un QR ya usado muestra la hora del primer ingreso. Los tickets de compras reembolsadas aparecen como <b>anulados</b>.</div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>(function () { var o = document.getElementById("scan-overlay"); if (!o) return;
+  function cerrar() { o.remove(); var c = document.getElementById("codigo"); if (c) { c.value = ""; c.focus(); } }
+  document.getElementById("scan-ok").addEventListener("click", cerrar); o.addEventListener("click", function (e) { if (e.target === o) cerrar(); });
+  document.addEventListener("keydown", function k(e) { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); cerrar(); document.removeEventListener("keydown", k); } });
+  setTimeout(cerrar, o.classList.contains("ok") ? 3500 : 6000); })();</script>
+{% endblock %}

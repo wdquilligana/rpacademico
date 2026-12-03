@@ -1,0 +1,70 @@
+{% load static erp %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · {{ producto }}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'vendor/tabler/tabler-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=5">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% if usuario.rol == 'organizador' %}/organizador/{% else %}/panel/{% endif %}">
+      {% include "partials/brand_mark.html" %}
+      <div><div class="brand-name">{{ producto }}</div><div class="brand-sub">{% if usuario.rol == 'organizador' %}Portal del organizador{% else %}Administración{% endif %}</div></div>
+    </a>
+    <nav class="nav">
+      {% for seccion, items in menu %}
+        <div class="nav-section">{{ seccion }}</div>
+        {% for clave, nombre, icono, url in items %}
+          <a href="{{ url }}" class="{% if menu_activo == clave %}active{% endif %}"><i class="ti {{ icono }}"></i>{{ nombre }}{% with n=badges|get:clave %}{% if n %}<span class="nav-count">{{ n }}</span>{% endif %}{% endwith %}</a>
+        {% endfor %}
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      {% if usuario.rol == 'organizador' %}<div class="policy-card"><div style="color:#fff;font-weight:600;margin-bottom:4px">{{ usuario.empresa }}</div>Consulta tus ventas en tiempo real y valida el ingreso de tu público con el QR.</div>{% else %}<a class="policy-card" href="/" target="_blank" style="display:block;text-decoration:none">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;color:#fff;font-weight:600"><i class="ti ti-building-store" style="color:#C4A8FF;font-size:17.5px"></i>Tienda online <i class="ti ti-external-link" style="margin-left:auto;font-size:15.5px"></i></div>
+        Cargo por servicio <b>{{ reglas.cargo_servicio_pct }}%</b> · Máx. <b>{{ reglas.max_entradas_cliente }}</b> entradas por persona<br>
+        Meta de ocupación <b>{{ reglas.meta_ocupacion_pct }}%</b>
+      </a>{% endif %}
+      <div class="user-card">
+        <div class="avatar">{{ usuario.nombre|iniciales }}</div>
+        <div><div class="name">{{ usuario.nombre }}</div><div class="role">{{ usuario.rol_nombre }}</div></div>
+        <a href="{% url 'logout' %}" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="ti ti-logout" style="font-size:18px"></i></a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-ghost btn-sm menu-btn" onclick="document.body.classList.toggle('nav-open')" aria-label="Abrir menú"><i class="ti ti-menu-2"></i></button>
+      <div class="crumbs">{% block crumbs %}{% endblock %}</div>
+      <div class="topbar-right">
+        {% if usuario.rol == 'admin' %}<span class="chip live" title="{{ db_motor }}"><i class="ti ti-database"></i>{{ db_motor }}</span>{% endif %}
+        <span class="chip"><i class="ti ti-calendar"></i>{{ hoy|date:"d M Y" }}</span>
+        <span class="chip"><i class="ti ti-user-shield"></i>{{ usuario.rol_nombre }}</span>
+      </div>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<div class="toasts" aria-live="polite">
+  {% for m in messages %}
+    <div class="toast toast-{{ m.tags }}" role="status">
+      <i class="ti {% if m.tags == 'success' %}ti-circle-check{% elif m.tags == 'error' %}ti-alert-triangle{% else %}ti-info-circle{% endif %}"></i>
+      <div><div class="toast-title">{% if m.tags == 'success' %}Operación completada{% elif m.tags == 'error' %}No se pudo completar{% else %}Aviso{% endif %}</div>
+      <div class="toast-msg">{{ m }}</div></div>
+      <button class="toast-close" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+    </div>
+  {% endfor %}
+</div>
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}?v=5"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

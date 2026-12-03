@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Transferencias por verificar{% endblock %}
+{% block crumbs %}<i class="ti ti-building-bank"></i> Operación <span>/</span> Transferencias{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Transferencias por verificar</h1><p>Compras online pagadas por transferencia. Revisa el depósito en la cuenta recaudadora y confirma para emitir los tickets, o rechaza para devolver los cupos a la venta. Las reservas sin verificar se anulan solas a las {{ reglas.transferencia_horas }} h.</p></div></div>
+<div class="grid g-3" style="margin-bottom:18px">
+  <div class="card kpi"><div class="kpi-top"><div class="kpi-icon tone-amber"><i class="ti ti-hourglass"></i></div></div><div class="kpi-label">Por verificar</div><div class="kpi-value">{{ pendientes|length }}</div></div>
+  <div class="card kpi"><div class="kpi-top"><div class="kpi-icon tone-green"><i class="ti ti-cash"></i></div></div><div class="kpi-label">Valor esperado en la cuenta</div><div class="kpi-value">{{ por_verificar_c|dinero }}</div></div>
+  <div class="card card-pad" style="background:linear-gradient(120deg,#160F2E,#3B1A78 60%,#7C3AED);color:#fff;border:0">
+    <div class="small" style="color:#E9D5FF;text-transform:uppercase;letter-spacing:.08em">Cuenta recaudadora</div>
+    <div style="font-size:18px;font-weight:800;margin-top:4px"><i class="ti ti-building-bank" style="color:#FDE047"></i> {{ cuenta.banco }}</div>
+    <div class="small" style="margin-top:6px;line-height:1.6">{{ cuenta.tipo_cuenta }} N.º <b class="mono">{{ cuenta.numero }}</b><br>{{ cuenta.titular }} · C.I. {{ cuenta.cedula }}<br>Concepto: {{ cuenta.concepto }} + cédula del cliente</div></div>
+</div>
+<div class="card">
+  <div class="card-head"><div><h2>Pendientes</h2><p>Busca en el estado de cuenta el valor y el número de comprobante.</p></div></div>
+  {% if pendientes %}<div class="table-wrap"><table class="table">
+    <thead><tr><th>Reserva</th><th>Cliente</th><th>Evento</th><th>Comprobante</th><th class="num">Valor</th><th>Vence</th><th style="width:330px">Acción</th></tr></thead>
+    <tbody>{% for v in pendientes %}<tr>
+      <td><a class="mono strong" href="{% url 'ventas:detalle' v.codigo %}">{{ v.codigo }}</a><div class="small muted">{{ v.fecha|date:"d/m H:i" }}</div></td>
+      <td>{{ v.cliente.nombres|primero }} {{ v.cliente.apellidos }}<div class="small muted">C.I. {{ v.cliente.cedula }}</div></td>
+      <td>{{ v.evento_nombre|truncatechars:28 }}<div class="small muted">{{ v.cantidad }} entrada{{ v.cantidad|pluralize }}</div></td>
+      <td><div style="display:flex;gap:10px;align-items:center">{% if v.pago.comprobante_id %}<a href="/media/{{ v.pago.comprobante_id }}/" target="_blank"><img class="comp-thumb" src="/media/{{ v.pago.comprobante_id }}/" alt="Comprobante"></a>{% endif %}
+        <div><b class="mono">{{ v.pago.referencia }}</b><div class="small muted">{{ v.pago.banco_origen|default:"Banco no indicado" }}</div></div></div></td>
+      <td class="num strong">{{ v.total_c|dinero }}</td>
+      <td><span class="pill" {% if v.horas_restantes < 6 %}style="color:var(--danger)"{% endif %}><i class="ti ti-clock"></i>{{ v.horas_restantes }} h</span></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+        <form method="post" action="{% url 'ventas:transferencia_confirmar' v.codigo %}" data-confirm="¿Confirmas que recibiste {{ v.total_c|dinero }} con el comprobante {{ v.pago.referencia }}? Se emitirán los tickets.">{% csrf_token %}<button class="btn btn-sm btn-success" type="submit"><i class="ti ti-check"></i>Confirmar</button></form>
+        <form method="post" action="{% url 'ventas:transferencia_rechazar' v.codigo %}" style="display:flex;gap:6px">{% csrf_token %}
+          <select name="motivo" class="input-sm" style="max-width:170px"><option value="no se encontró el depósito en la cuenta">No llegó el depósito</option><option value="el valor depositado no coincide con el total">Valor no coincide</option><option value="el comprobante no corresponde a una transferencia válida">Comprobante inválido</option></select>
+          <button class="btn btn-sm" type="submit"><i class="ti ti-x"></i>Rechazar</button></form></div></td>
+    </tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty"><i class="ti ti-circle-check"></i><h3>Todo al día</h3><p>No hay transferencias pendientes de verificación.</p></div>{% endif %}
+</div>
+{% if procesadas %}<div class="card mt">
+  <div class="card-head"><div><h2>Últimas verificaciones</h2></div></div>
+  <div class="table-wrap"><table class="table table-compact"><thead><tr><th>Reserva</th><th>Cliente</th><th>Comprobante</th><th class="num">Valor</th><th>Resultado</th><th>Verificó</th></tr></thead>
+  <tbody>{% for v in procesadas %}<tr data-href="{% url 'ventas:detalle' v.codigo %}"><td class="mono strong">{{ v.codigo }}</td><td>{{ v.cliente.nombres|primero }} {{ v.cliente.apellidos }}</td>
+    <td class="mono">{{ v.pago.referencia }}</td><td class="num">{{ v.total_c|dinero }}</td>
+    <td>{% if v.estado == 'rechazada' %}<span class="badge badge-danger">Rechazada</span> <span class="small muted">{{ v.verificacion.motivo|truncatechars:40 }}</span>{% else %}{% estado v.estado %}{% endif %}</td>
+    <td class="small text-2">{{ v.verificacion.usuario }} · {{ v.verificacion.fecha|date:"d/m H:i" }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

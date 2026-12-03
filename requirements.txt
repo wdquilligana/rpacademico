@@ -1,0 +1,4 @@
+Django>=5.1,<5.3
+pymongo>=4.8
+segno>=1.6
+mongomock>=4.1  # solo para pruebas automáticas sin servidor

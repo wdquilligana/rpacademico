@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Venta {{ venta.codigo }}{% endblock %}
+{% block crumbs %}<i class="ti ti-receipt-2"></i> <a href="{% url 'ventas:lista' %}">Ventas</a> <span>/</span> {{ venta.codigo }}{% endblock %}
+{% block content %}
+<div class="card card-pad" style="margin-bottom:18px">
+  <div class="page-head" style="margin:0;align-items:center">
+    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1>Venta {{ venta.codigo }}</h1>{% estado venta.estado %}
+      <span class="pill {% if venta.canal == 'online' %}blue{% endif %}"><i class="ti {% if venta.canal == 'online' %}ti-world{% else %}ti-building-store{% endif %}"></i>{% if venta.canal == 'online' %}Tienda online{% else %}Taquilla{% endif %}</span></div>
+      <div class="meta-row"><span><i class="ti ti-calendar"></i>{{ venta.fecha|date:"d/m/Y H:i" }}</span>
+        <span><i class="ti ti-user"></i><a href="{% url 'clientes:detalle' cliente|id %}">{{ cliente.nombres }} {{ cliente.apellidos }}</a> · {{ cliente.cedula }}</span>
+        <span><i class="ti ti-calendar-event"></i><a href="{% url 'eventos:detalle' evento|id %}">{{ evento.nombre }}</a></span>
+        <span><i class="ti ti-user-check"></i>{{ venta.usuario }}</span></div></div>
+    <div class="actions">
+      {% if tickets and venta.estado != 'rechazada' %}<a class="btn" href="{% url 'ventas:tickets' venta.codigo %}" target="_blank"><i class="ti ti-printer"></i>Imprimir tickets</a>{% endif %}
+      <a class="btn" href="{% url 'clientes:nueva_solicitud' %}?cliente={{ cliente|id }}&venta={{ venta.codigo }}"><i class="ti ti-headset"></i>Registrar solicitud</a>
+    </div>
+  </div>
+</div>
+{% if venta.estado == 'rechazada' %}<div class="callout danger" style="margin-bottom:18px"><i class="ti ti-credit-card-off"></i><div><b>Pago rechazado:</b> {{ venta.pago.mensaje }} No se emitieron tickets y los {{ venta.cantidad }} cupos volvieron al inventario del evento.</div></div>{% endif %}
+{% if venta.estado == 'reembolsada' %}<div class="callout warning" style="margin-bottom:18px"><i class="ti ti-receipt-refund"></i><div><b>Reembolsada</b> el {{ venta.reembolso.fecha|date:"d/m/Y H:i" }} por {{ venta.reembolso.usuario }} ({{ venta.reembolso.transaccion }}). {{ venta.reembolso.motivo }}</div></div>{% endif %}
+<div class="grid g-main">
+  <div class="stack">
+    {% if tickets %}
+    <div class="card"><div class="card-head"><div><h2>Tickets emitidos</h2><p>{{ tickets|length }} entrada{{ tickets|length|pluralize }} con código QR único</p></div></div>
+      <div class="card-body stack" style="gap:14px">{% for t in tickets %}{% include "ventas/_ticket.html" %}{% endfor %}</div></div>
+    {% endif %}
+    <div class="card"><div class="card-head"><div><h2>Trazabilidad</h2><p>Transacciones registradas por esta venta</p></div></div>
+      {% include "ventas/_tabla_tx.html" with txs=transacciones %}</div>
+  </div>
+  <div class="stack">
+    <div class="card card-pad"><h3 style="margin-bottom:14px">Detalle de la compra</h3>
+      <div class="total-box">{% for it in venta.items %}<div><span class="text-2">{{ it.cantidad }} × {{ it.nombre }} ({{ it.precio_c|dinero }})</span><b>{{ it.importe_c|dinero }}</b></div>{% endfor %}
+        <div><span class="text-2">Cargo por servicio</span><b>{{ venta.cargo_c|dinero }}</b></div>
+        <div class="tot"><span>Total</span><span>{{ venta.total_c|dinero }}</span></div></div></div>
+    <div class="card card-pad"><h3 style="margin-bottom:14px">Pago</h3>
+      <dl class="kv">
+        <dt>Método</dt><dd>{% if venta.metodo == 'tarjeta' %}{{ venta.pago.marca }} ····{{ venta.pago.ultimos4 }}{% elif venta.metodo == 'transferencia' %}Transferencia{% else %}Efectivo{% endif %}</dd>
+        <dt>Resultado</dt><dd style="color:{% if venta.estado == 'rechazada' %}var(--danger){% else %}var(--success){% endif %}">{{ venta.pago.mensaje }}</dd>
+        {% if venta.pago.autorizacion %}<dt>Autorización</dt><dd class="mono">{{ venta.pago.autorizacion }}</dd>{% endif %}
+        {% if venta.pago.referencia %}<dt>Comprobante</dt><dd class="mono">{{ venta.pago.referencia }}</dd>{% endif %}
+        {% if venta.pago.recibido_c %}<dt>Recibido</dt><dd>{{ venta.pago.recibido_c|dinero }}</dd><dt>Cambio</dt><dd>{{ venta.pago.cambio_c|dinero }}</dd>{% endif %}
+      </dl>
+      {% if venta.metodo == "tarjeta" %}<p class="small muted" style="margin-top:12px"><i class="ti ti-shield-lock"></i> Por seguridad solo se guardan los últimos 4 dígitos de la tarjeta.</p>{% endif %}</div>
+    {% if venta.factura %}<div class="card card-pad"><h3 style="margin-bottom:14px"><i class="ti ti-file-invoice"></i> Datos de facturación</h3>
+      <dl class="kv"><dt>A nombre de</dt><dd>{{ venta.factura.razon_social }}</dd><dt>{{ venta.factura.tipo_id }}</dt><dd class="mono">{{ venta.factura.identificacion }}</dd>
+        {% if venta.factura.direccion %}<dt>Dirección</dt><dd>{{ venta.factura.direccion }}</dd>{% endif %}{% if venta.factura.email %}<dt>Correo</dt><dd>{{ venta.factura.email }}</dd>{% endif %}
+        {% if venta.factura.telefono %}<dt>Teléfono</dt><dd>{{ venta.factura.telefono }}</dd>{% endif %}</dl></div>{% endif %}
+    {% if puede_reembolsar %}
+    <form method="post" action="{% url 'ventas:reembolsar' venta.codigo %}" class="card card-pad" data-confirm="Se anularán los tickets y se devolverán {{ venta.cantidad }} cupos al evento. ¿Continuar?">{% csrf_token %}
+      <h3>Devolución</h3><p class="small text-2" style="margin:6px 0 10px">Según los términos, solo se devuelve dentro de las {{ reglas.devolucion_horas_compra }} horas siguientes a la compra ({{ venta.fecha|date:"d/m H:i" }}), o si el evento se cancela.</p>
+      <textarea name="motivo" placeholder="Motivo del reembolso"></textarea>
+      <button class="btn btn-danger btn-block mt" type="submit"><i class="ti ti-receipt-refund"></i>Reembolsar {{ venta.total_c|dinero }}</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

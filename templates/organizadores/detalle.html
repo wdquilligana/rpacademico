@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block title %}{{ o.empresa }}{% endblock %}
+{% block crumbs %}<i class="ti ti-building-community"></i> <a href="{% url 'organizadores:lista' %}">Organizadores</a> <span>/</span> {{ o.empresa }}{% endblock %}
+{% block content %}
+<div class="card card-pad" style="margin-bottom:18px"><div class="page-head" style="margin:0;align-items:center">
+  <div class="profile-head"><div class="avatar">{{ o.empresa|iniciales }}</div><div>
+    <div style="display:flex;gap:10px;align-items:center"><h1>{{ o.empresa }}</h1>{% if o.activo %}<span class="badge badge-success">Cuenta activa</span>{% else %}<span class="badge badge-neutral">Cuenta desactivada</span>{% endif %}</div>
+    <div class="meta-row"><span><i class="ti ti-user"></i>{{ o.nombre }}</span><span><i class="ti ti-at"></i><span class="mono">{{ o.username }}</span></span>{% if o.email %}<span><i class="ti ti-mail"></i>{{ o.email }}</span>{% endif %}{% if o.telefono %}<span><i class="ti ti-phone"></i>{{ o.telefono }}</span>{% endif %}<span><i class="ti ti-login"></i>Último ingreso: {{ o.ultimo_ingreso|date:"d/m/Y H:i"|default:"nunca" }}</span></div></div></div>
+  <div class="actions"><a class="btn" href="{% url 'eventos:nuevo' %}"><i class="ti ti-calendar-plus"></i>Crear evento</a></div>
+</div></div>
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="card kpi"><span class="kpi-label">Eventos</span><span class="kpi-value" style="font-size:22px">{{ eventos|length }}</span><span class="kpi-foot">{{ activos|length }} en venta</span></div>
+  <div class="card kpi"><span class="kpi-label">Entradas vendidas</span><span class="kpi-value" style="font-size:22px">{{ entradas|num }}</span></div>
+  <div class="card kpi"><span class="kpi-label">Monto por liquidar</span><span class="kpi-value" style="font-size:22px">{{ liquidar_c|dinero }}</span><span class="kpi-foot">Valor de las entradas, sin el cargo por servicio</span></div>
+  <div class="card kpi"><span class="kpi-label">Compras</span><span class="kpi-value" style="font-size:22px">{{ compras|num }}</span></div>
+</div>
+<div class="grid g-main">
+  <div class="stack">
+    <div class="card"><div class="card-head"><div><h2>Eventos del organizador</h2></div></div>
+      {% if eventos %}<div class="table-wrap"><table class="table table-compact"><thead><tr><th>Evento</th><th>Fecha</th><th>Ocupación</th><th class="num">Por liquidar</th><th>Estado</th></tr></thead><tbody>
+      {% for e in eventos %}<tr data-href="{% url 'eventos:detalle' e|id %}"><td class="strong">{{ e.nombre }}</td><td class="text-2">{{ e.fecha|date:"d/m/Y H:i" }}</td>
+        <td style="min-width:120px"><div class="cap-bar"><span style="width:{{ e.ocupacion|unlocalize }}%"></span></div><div class="small muted">{{ e.ocupacion|pct:0 }}</div></td><td class="num">{{ e.stats.liquidar_c|dinero }}</td><td>{% estado e.estado_visible %}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<div class="empty"><i class="ti ti-calendar-off"></i><h3>Sin eventos asignados</h3><p>Crea un evento y elige a este organizador.</p></div>{% endif %}</div>
+    <form method="post" class="card" novalidate>{% csrf_token %}
+      <div class="card-head"><div><h2>Datos de la cuenta</h2><p>Escribe una contraseña nueva solo si quieres restablecerla</p></div></div>
+      <div class="card-body form-grid">
+        {% include "partials/field.html" with field=form.empresa %}{% include "partials/field.html" with field=form.nombre %}
+        {% include "partials/field.html" with field=form.username %}{% include "partials/field.html" with field=form.password %}
+        {% include "partials/field.html" with field=form.email %}{% include "partials/field.html" with field=form.telefono %}
+        {% include "partials/field.html" with field=form.ruc %}</div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy"></i>Guardar cambios</button></div></form>
+  </div>
+  <div class="stack">
+    <form method="post" action="{% url 'organizadores:estado' o|id %}" class="card card-pad" data-confirm="{% if o.activo %}¿Desactivar la cuenta? El organizador ya no podrá ingresar.{% else %}¿Reactivar la cuenta?{% endif %}">{% csrf_token %}
+      <h3>{% if o.activo %}Desactivar cuenta{% else %}Reactivar cuenta{% endif %}</h3>
+      <p class="small text-2" style="margin:6px 0 10px">{% if o.activo %}Úsalo cuando termine su evento. No se puede desactivar si tiene eventos en venta. Su historial de ventas se conserva.{% else %}Reactívala cuando vuelva a contratar a TicketDrams para otro evento.{% endif %}</p>
+      {% if o.activo %}<input type="text" name="motivo" placeholder="Motivo (ej.: evento finalizado)" style="margin-bottom:10px"><input type="hidden" name="accion" value="desactivar">
+      <button class="btn btn-danger btn-block" type="submit"><i class="ti ti-user-off"></i>Desactivar cuenta</button>
+      {% else %}<input type="hidden" name="accion" value="activar"><button class="btn btn-success btn-block" type="submit"><i class="ti ti-user-check"></i>Reactivar cuenta</button>{% endif %}</form>
+    {% if not eventos %}<form method="post" action="{% url 'organizadores:eliminar' o|id %}" class="card card-pad" data-confirm="¿Eliminar definitivamente esta cuenta?">{% csrf_token %}
+      <h3>Eliminar cuenta</h3><p class="small text-2" style="margin:6px 0 10px">Solo si nunca tuvo eventos.</p><button class="btn btn-danger btn-block" type="submit"><i class="ti ti-trash"></i>Eliminar</button></form>{% endif %}
+    <div class="card card-pad"><h3 style="margin-bottom:12px">Historial de la cuenta</h3>
+      <div class="timeline">{% for h in o.historial|dictsortreversed:"fecha" %}<div class="tl-item"><span class="tl-dot"><i class="ti {% if 'desactiv' in h.accion %}ti-user-off{% elif 'reactiv' in h.accion %}ti-user-check{% else %}ti-user{% endif %}"></i></span>
+        <div><div class="t">{{ h.accion }}</div><div class="d">{{ h.fecha|date:"d/m/Y H:i" }} · {{ h.usuario }}{% if h.detalle %}<br>{{ h.detalle }}{% endif %}</div></div></div>{% endfor %}</div></div>
+  </div>
+</div>
+{% endblock %}

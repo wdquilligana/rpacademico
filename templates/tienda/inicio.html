@@ -1,0 +1,73 @@
+{% extends "tienda/base.html" %}{% load erp %}
+{% block content %}
+{% if carrusel and not buscando %}
+<section class="carousel" id="car">
+  <div class="slides">{% for e in carrusel %}
+    <div class="slide"><div class="bg" style="background-image:url('/media/{{ e.imagen_id }}/')"></div><div class="shade"></div>
+      <div class="in">
+        <div>
+          <span class="pill" style="background:rgba(236,72,153,.18);color:#F9A8D4"><i class="ti {{ e.categoria|cat_icono }}"></i>{{ e.categoria }}{% if e.ocupacion >= 75 %} · ¡Últimas entradas!{% endif %}</span>
+          <h2>{{ e.nombre }}</h2>
+          <div class="meta"><span><i class="ti ti-calendar"></i> {{ e.fecha|larga|capfirst }} · {{ e.fecha|date:"H:i" }}</span><span><i class="ti ti-map-pin"></i> {{ e.recinto }}, {{ e.ciudad }}</span></div>
+          <div class="actions" style="margin-top:24px"><a class="btn btn-lg btn-pink" href="{% url 'tienda:evento' e.codigo %}"><i class="ti ti-ticket"></i>Comprar entradas</a>
+            <span style="font-size:16.5px;color:#E5DDF7">Desde <b style="font-size:22px;color:#fff">{{ e.desde_c|dinero }}</b></span></div>
+        </div>
+        <a href="{% url 'tienda:evento' e.codigo %}" class="poster-img" style="background-image:url('/media/{{ e.imagen_id }}/')" aria-label="{{ e.nombre }}"></a>
+      </div></div>{% endfor %}
+  </div>
+  <button class="car-btn prev" aria-label="Anterior"><i class="ti ti-chevron-left"></i></button><button class="car-btn next" aria-label="Siguiente"><i class="ti ti-chevron-right"></i></button>
+  <div class="dots">{% for e in carrusel %}<button aria-label="Ir al evento {{ forloop.counter }}"></button>{% endfor %}</div>
+</section>
+{% endif %}
+<div class="sh-wrap">
+  <form class="searchbar" method="get" action="{% url 'tienda:inicio' %}#cartelera" {% if buscando or not carrusel %}style="margin-top:28px"{% endif %}>
+    <input type="search" name="q" value="{{ q }}" placeholder="¿Qué evento buscas?" aria-label="Buscar evento">
+    <select name="ciudad" aria-label="Ciudad"><option value="">Todo Ecuador</option>{% for c in ciudades %}<option value="{{ c }}" {% if c == ciudad %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <select name="categoria" aria-label="Categoría"><option value="">Todo tipo</option>{% for c in categorias %}<option value="{{ c }}" {% if c == categoria %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <button type="submit" aria-label="Buscar"><i class="ti ti-search"></i></button>
+  </form>
+
+  {% if not buscando and destacados %}
+  <div class="sec-title"><h2>Eventos destacados</h2></div>
+  <div class="feat-box"><div class="feat-grid">{% for e in destacados %}
+    <a class="feat" href="{% url 'tienda:evento' e.codigo %}">
+      <div class="img {% if not e.imagen_id %}poster {{ e.categoria|cat_clase }}{% endif %}" {% if e.imagen_id %}style="background-image:url('/media/{{ e.imagen_id }}/')"{% endif %}></div>
+      <b>{{ e.nombre }}</b><span><i class="ti ti-map-pin"></i> {{ e.recinto }} · {{ e.ciudad }}</span><span><i class="ti ti-calendar"></i> {{ e.fecha|date:"j \d\e F Y" }}</span><span class="go">VER EVENTO</span>
+    </a>{% endfor %}</div></div>
+  {% endif %}
+
+  <div class="sec-title" id="cartelera"><h2>{% if buscando %}Resultados{% if q %} para «{{ q }}»{% endif %}{% if categoria %} · {{ categoria }}{% endif %}{% if ciudad %} · {{ ciudad }}{% endif %}{% else %}Próximos eventos{% endif %}</h2>
+    {% if buscando %}<a href="{% url 'tienda:inicio' %}">Ver todos</a>{% endif %}</div>
+  {% if eventos %}
+  <div class="up-grid">{% for e in eventos %}
+    <a class="up" href="{% url 'tienda:evento' e.codigo %}">
+      <div class="img {% if not e.imagen_id %}poster {{ e.categoria|cat_clase }}{% endif %}">
+        {% if e.imagen_id %}<div class="blur" style="background-image:url('/media/{{ e.imagen_id }}/')"></div><div class="fit" style="background-image:url('/media/{{ e.imagen_id }}/')"></div>{% endif %}
+        <span class="date-chip"><b>{{ e.fecha|date:"d" }}</b><span>{{ e.fecha|date:"M" }}</span></span>
+        {% if e.estado_visible == 'agotado' %}<span class="tag badge badge-danger">Agotado</span>{% elif not e.venta_abierta %}<span class="tag badge badge-neutral">Venta cerrada</span>{% elif e.ocupacion >= 75 %}<span class="tag badge badge-warning">Últimas entradas</span>{% endif %}
+      </div>
+      <div class="bd"><b>{{ e.nombre }}</b><span class="m">{{ e.recinto }}, {{ e.ciudad }} · {{ e.fecha|date:"j \d\e F Y · H:i" }}</span><span class="m">Desde <b style="font-size:16.5px;text-transform:none">{{ e.desde_c|dinero }}</b></span><span class="go">Adquiere ahora</span></div>
+    </a>{% endfor %}</div>
+  {% else %}<div class="card"><div class="empty"><i class="ti ti-calendar-search"></i><h3>No encontramos eventos</h3><p>Prueba con otra palabra o categoría.</p></div></div>{% endif %}
+
+  <div class="grid g-3" style="margin-top:48px">
+    <div class="card card-pad"><i class="ti ti-bolt" style="font-size:26px;color:var(--blue)"></i><h3 style="margin:8px 0 4px">Compra en 3 pasos</h3><p class="small text-2">Elige tus entradas, ingresa con tu cuenta y paga. Recibes el QR al instante.</p></div>
+    <div class="card card-pad"><i class="ti ti-shield-check" style="font-size:26px;color:var(--blue)"></i><h3 style="margin:8px 0 4px">Sin sobreventa ni reventa</h3><p class="small text-2">El aforo se controla en tiempo real y hay un máximo de {{ reglas.max_entradas_cliente }} entradas por persona en cada evento.</p></div>
+    <div class="card card-pad"><i class="ti ti-qrcode" style="font-size:26px;color:var(--blue)"></i><h3 style="margin:8px 0 4px">Ingreso sin papel</h3><p class="small text-2">Muestra el QR desde tu celular. Cada código permite un solo ingreso.</p></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var c = document.getElementById("car"); if (!c) return;
+  var s = c.querySelector(".slides"), dots = c.querySelectorAll(".dots button"), n = dots.length, i = 0, t;
+  function go(k) { i = (k + n) % n; s.style.transform = "translateX(" + (-100 * i) + "%)"; dots.forEach(function (d, j) { d.classList.toggle("on", j === i); }); }
+  function auto() { clearInterval(t); t = setInterval(function () { go(i + 1); }, 6000); }
+  c.querySelector(".prev").onclick = function () { go(i - 1); auto(); };
+  c.querySelector(".next").onclick = function () { go(i + 1); auto(); };
+  dots.forEach(function (d, j) { d.onclick = function () { go(j); auto(); }; });
+  go(0); auto();
+})();
+</script>
+{% endblock %}

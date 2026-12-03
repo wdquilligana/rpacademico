@@ -1,0 +1,77 @@
+{% extends "tienda/base.html" %}{% load erp l10n %}
+{% block title %}{{ evento.nombre }}{% endblock %}
+{% block content %}
+<section class="ev-hero">
+  {% if evento.imagen_id %}<div class="bg" style="background-image:url('/media/{{ evento.imagen_id }}/')"></div>{% endif %}<div class="shade"></div>
+  <div class="in">
+    <div class="poster-img {% if not evento.imagen_id %}poster {{ evento.categoria|cat_clase }}{% endif %}" {% if evento.imagen_id %}style="background-image:url('/media/{{ evento.imagen_id }}/')"{% endif %}></div>
+    <div>
+      <a href="{% url 'tienda:inicio' %}" style="color:#E5DDF7;font-size:14.5px"><i class="ti ti-arrow-left"></i> Volver a la cartelera</a>
+      <div style="margin-top:14px"><span class="pill" style="background:rgba(236,72,153,.18);color:#F9A8D4"><i class="ti {{ evento.categoria|cat_icono }}"></i>{{ evento.categoria }}</span>
+        {% if evento.organizador %}<span class="pill" style="background:rgba(255,255,255,.1);color:#E5DDF7">{{ evento.organizador }}</span>{% endif %}</div>
+      <h1>{{ evento.nombre }}</h1>
+      <div class="facts"><span><i class="ti ti-calendar"></i> {{ evento.fecha|larga|capfirst }}</span><span><i class="ti ti-clock"></i> {{ evento.fecha|date:"H:i" }} · puertas 1 h antes</span><span><i class="ti ti-map-pin"></i> {{ evento.recinto }}, {{ evento.ciudad }}</span></div>
+      {% if evento.descripcion %}<p style="margin-top:14px;max-width:60ch;color:#CFC6E8">{{ evento.descripcion }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+<div class="sh-wrap" style="padding-top:28px">
+  <div class="grid g-side">
+    <div class="stack">
+      {% if evento.estado == 'cancelado' %}<div class="callout danger"><i class="ti ti-ban"></i><div><b>Evento cancelado.</b> {{ evento.motivo_cancelacion }} Si compraste, recibirás la devolución de tu dinero.</div></div>{% endif %}
+      <form method="post" action="{% url 'tienda:agregar' evento.codigo %}" class="card" id="sel">{% csrf_token %}
+        <div class="card-head"><div><h2>Elige tus asientos</h2><p>Toca una zona del mapa · máximo {{ reglas.max_entradas_cliente }} entradas por persona</p></div><div class="steps-mini"><span class="on">1 Asientos</span>›<span>2 Pago</span>›<span>3 Tickets</span></div></div>
+        {% if mapa.ya_tiene %}<div class="callout {% if mapa.max %}info{% else %}warning{% endif %}" style="margin:14px 22px 0"><i class="ti ti-ticket"></i><div>Ya tienes <b>{{ mapa.ya_tiene }}</b> entrada{{ mapa.ya_tiene|pluralize }} para este evento. {% if mapa.max %}Puedes comprar <b>{{ mapa.max }}</b> más (máximo {{ reglas.max_entradas_cliente }} por persona).{% else %}Ya llegaste al máximo de {{ reglas.max_entradas_cliente }} entradas por persona.{% endif %}</div></div>{% endif %}
+        <div class="mapa-wrap">
+          <div class="mapa-recinto"><i class="ti ti-map-2"></i>{{ evento.recinto }}</div>
+          <svg id="mapa" viewBox="0 0 600 380" role="img" aria-label="Mapa de {{ evento.recinto }}"></svg>
+          <div class="mapa-ley">{% for l in evento.localidades %}<button type="button" class="loc-row" data-loc="{{ l.codigo }}" {% if not l.disponibles %}disabled{% endif %}>
+            <span class="dot" data-c="{{ l.codigo }}"></span><span class="n">{{ l.nombre }}</span>
+            <span class="s">{% if not l.disponibles %}Agotado{% elif l.disponibles <= 20 %}<b style="color:var(--danger)">¡Últimas {{ l.disponibles }}!</b>{% else %}{{ l.disponibles }} libres{% endif %}</span>
+            <span class="cnt"></span><span class="p">{{ l.precio_c|dinero }}</span>
+            <input type="hidden" name="asientos_{{ l.codigo }}" value=""></button>{% endfor %}</div>
+        </div>
+        <div class="asientos" id="asientos" hidden>
+          <div class="as-head">
+            <div><div class="as-t" id="as-titulo"></div><div class="small muted" id="as-precio"></div></div>
+            <div class="as-auto"><span class="small muted">Elegir por mí:</span>
+              <div class="qty sm"><button type="button" data-cant="-1">−</button><input id="as-cant" type="number" value="2" min="1" max="{{ reglas.max_entradas_compra }}" aria-label="Cuántos asientos"><button type="button" data-cant="1">+</button></div>
+              <button type="button" class="btn btn-sm" data-mejores><i class="ti ti-wand"></i>Mejores asientos</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="as-cerrar" aria-label="Cerrar"><i class="ti ti-x"></i></button></div>
+          </div>
+          <div class="as-ley"><span><i class="as libre"></i>Libre</span><span><i class="as mio"></i>Tu selección</span><span><i class="as ocupado"></i>Vendido</span><span><i class="as apartado"></i>Apartado</span></div>
+          <div class="as-esc">{% if mapa.tipo == 'estadio' %}CANCHA{% else %}ESCENARIO{% endif %}</div>
+          <div class="as-scroll"><div class="as-grid" id="as-grid"></div></div>
+          <div class="as-aviso" id="as-aviso" hidden></div>
+        </div>
+        <div class="sel-resumen"><div class="small muted" style="margin-bottom:6px">Tus asientos (<span id="cuantos">0</span>)</div><div id="resumen" class="seat-chips"></div></div>
+        <div class="form-actions" style="justify-content:space-between;align-items:center">
+          <div><div class="small muted">Subtotal (+{{ reglas.cargo_servicio_pct }}% cargo por servicio)</div><div style="font-size:24px;font-weight:800" id="sub">$0.00</div></div>
+          {% if evento.venta_abierta %}<button class="btn btn-lg btn-pink" type="submit" id="go" disabled>Apartar y pagar <i class="ti ti-arrow-right"></i></button>
+          {% else %}<span class="badge badge-neutral" style="font-size:14.5px;padding:8px 14px">Venta cerrada · cierra {{ reglas.cierre_venta_horas }} h antes del evento</span>{% endif %}
+        </div>
+        <p class="small muted" style="padding:0 22px 18px;margin:0"><i class="ti ti-clock-hour-4"></i> Al continuar, tus asientos quedan apartados <b>10 minutos</b> para que termines el pago.</p>
+      </form>
+    </div>
+    <div class="stack">
+      <div class="card card-pad"><h3 style="margin-bottom:12px">Antes de comprar</h3>
+        <div class="rules">
+          <div class="rule ok"><span class="ic"><i class="ti ti-user-check"></i></span><div><div class="t">Necesitas una cuenta</div><div class="d">{% if cliente %}Comprarás como {{ cliente.nombres }} {{ cliente.apellidos }}.{% else %}Inicia sesión o regístrate en un minuto al continuar.{% endif %}</div></div></div>
+          <div class="rule ok"><span class="ic"><i class="ti ti-receipt-off"></i></span><div><div class="t">No hay reembolsos</div><div class="d">Solo se acepta devolución dentro de las {{ reglas.devolucion_horas_compra }} h siguientes a la compra, o si el evento se cancela. <a href="{% url 'tienda:terminos' %}">Ver términos</a></div></div></div>
+          <div class="rule ok"><span class="ic"><i class="ti ti-qrcode"></i></span><div><div class="t">Ticket con QR</div><div class="d">Llega al instante y permite un solo ingreso.</div></div></div>
+        </div>
+        {% if evento.ocupacion >= 60 %}<div class="callout warning mt" style="font-size:14.5px"><i class="ti ti-flame"></i><div>Ya se vendió el <b>{{ evento.ocupacion|pct:0 }}</b> del aforo.</div></div>{% endif %}</div>
+    </div>
+  </div>
+</div>
+{{ mapa|json_script:"dataMapa" }}
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/mapa.js?v=5"></script>
+<script>
+document.querySelectorAll(".loc-row .dot").forEach(function (d, i) {
+  var orden = JSON.parse(document.getElementById("dataMapa").textContent).orden;
+  var col = ["#EC4899", "#A855F7", "#6366F1", "#0EA5E9", "#14B8A6", "#F59E0B"];
+  d.style.background = col[orden.indexOf(d.dataset.c) % col.length]; });
+</script>
+{% endblock %}
